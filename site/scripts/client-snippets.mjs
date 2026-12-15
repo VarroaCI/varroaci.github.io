@@ -3,7 +3,7 @@
 // ### headings in that section, in order.
 
 export const CLIENT_SECTION = "Configure a client";
-export const CLIENT_HEADINGS = ["Cursor", "GitHub Copilot", "Stdio bridge"];
+export const CLIENT_HEADINGS = ["URL only", "Cursor", "GitHub Copilot", "Stdio bridge"];
 
 const FENCE = /^(```|~~~)([\w-]*)\s*$/;
 

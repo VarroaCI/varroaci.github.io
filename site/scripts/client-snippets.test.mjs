@@ -14,6 +14,12 @@ const SAMPLE = [
   "",
   "## Configure a client",
   "",
+  "### URL only",
+  "",
+  "```json",
+  '{"zero": 0}',
+  "```",
+  "",
   "### Cursor",
   "",
   "```json",
@@ -41,9 +47,10 @@ describe("snippetsFrom", () => {
     const snippets = snippetsFrom(SAMPLE, { file: "sample.md" });
     assert.deepEqual(
       snippets.map((s) => s.label),
-      ["Cursor", "GitHub Copilot", "Stdio bridge"],
+      ["URL only", "Cursor", "GitHub Copilot", "Stdio bridge"],
     );
-    assert.equal(snippets[0].code, '{"one": 1}');
+    assert.equal(snippets[0].code, '{"zero": 0}');
+    assert.equal(snippets[1].code, '{"one": 1}');
     assert.equal(snippets[0].lang, "json");
   });
 
@@ -90,5 +97,6 @@ describe("snippetsFrom", () => {
     for (const s of snippets) {
       assert.doesNotMatch(s.code, /vk_[A-Za-z0-9]/);
     }
+    assert.doesNotMatch(snippets[0].code, /Authorization/);
   });
 });
