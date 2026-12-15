@@ -342,6 +342,7 @@ export const NAV = {
   "security/headless-controllers.md": { label: "Headless controllers", order: 7 },
   "security/outbound-connections.md": { label: "Outbound connections", order: 8 },
   "security/mcp-oauth.md": { label: "MCP OAuth", order: 9 },
+  "security/mcp-oauth-consent.md": { label: "OAuth consent and connected apps", order: 10 },
 
   // Order follows the Agents section table.
   "agents/overview.md": { label: "Overview", order: 1 },
