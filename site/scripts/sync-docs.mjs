@@ -341,6 +341,7 @@ export const NAV = {
   "security/execute-groovy.md": { label: "executeGroovy", order: 6 },
   "security/headless-controllers.md": { label: "Headless controllers", order: 7 },
   "security/outbound-connections.md": { label: "Outbound connections", order: 8 },
+  "security/mcp-oauth.md": { label: "MCP OAuth", order: 9 },
 
   // Order follows the Agents section table.
   "agents/overview.md": { label: "Overview", order: 1 },
