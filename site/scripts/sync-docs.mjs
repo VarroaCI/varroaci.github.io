@@ -355,6 +355,7 @@ export const NAV = {
   "agents/tools.md": { label: "Tool reference", order: 8 },
   "agents/writing.md": { label: "Writing through MCP", order: 9 },
   "agents/guide.md": { label: "Operator guide", order: 10 },
+  "agents/agent-tasks.md": { label: "Agent tasks", order: 11 },
 
   "operations/reconciliation.md": { label: "Reconciliation", order: 1 },
   "operations/lifecycle.md": { label: "Lifecycle", order: 2 },
