@@ -358,6 +358,7 @@ export const NAV = {
   "agents/agent-tasks.md": { label: "Agent tasks", order: 11 },
   "agents/agent-task-images.md": { label: "Agent task images", order: 12 },
   "agents/agent-task-install.md": { label: "Agent task sandbox", order: 13 },
+  "agents/agent-task-pull-requests.md": { label: "Agent task pull requests", order: 14 },
 
   "operations/reconciliation.md": { label: "Reconciliation", order: 1 },
   "operations/lifecycle.md": { label: "Lifecycle", order: 2 },
