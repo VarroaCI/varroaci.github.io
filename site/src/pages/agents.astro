@@ -74,11 +74,11 @@ const snippets = snippetsFrom(connectingMarkdown);
             </>
           ))}
           {snippets.map((s, i) => (
-            <pre class="varroa-snippets__panel" data-panel={String(i)}><code>{s.code}</code></pre>
+            <pre class="varroa-snippets__panel" data-panel={String(i)} tabindex="0" role="region" aria-label={`${s.label} configuration, scrollable`}><code>{s.code}</code></pre>
           ))}
         </div>
 
-        <a class="varroa-link" href="/docs/agents/connecting/">Connect a client</a>
+        <a href="/docs/agents/connecting/">Connect a client</a>
       </section>
 
       <section class="varroa-agents__section" id="assistant" aria-labelledby="assistant-heading">
@@ -91,7 +91,7 @@ const snippets = snippetsFrom(connectingMarkdown);
           It sees what you may see, bounded by the data level your tenant sets. It records every step. Every write waits for
           your approval.
         </p>
-        <a class="varroa-link" href="/docs/agents/assistant/">The assistant</a>
+        <a href="/docs/agents/assistant/">The assistant</a>
       </section>
 
       <section class="varroa-agents__section" id="tenant-agents" aria-labelledby="tenant-agents-heading">
@@ -101,8 +101,10 @@ const snippets = snippetsFrom(connectingMarkdown);
           It reads the Tenant's instructions from a repository, and it can post a note, open an issue, or send the Tenant's
           webhook. Every write it makes needs your approval, unless you grant it.
         </p>
-        <a class="varroa-link" href="/docs/agents/tenant-agents/">Tenant agents</a>
-        <a class="varroa-link" href="/docs/agents/safety/">Tenant agent safety</a>
+        <p class="varroa-agents__links">
+          <a href="/docs/agents/tenant-agents/">Tenant agents</a>{" "}
+          <a href="/docs/agents/safety/">Tenant agent safety</a>
+        </p>
       </section>
     </main>
 
@@ -139,6 +141,13 @@ const snippets = snippetsFrom(connectingMarkdown);
     color: var(--varroa-text-dim);
   }
 
+  .varroa-agents__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 0;
+  }
+
   .varroa-snippets {
     position: relative;
     margin: 1.25rem 0;
@@ -161,6 +170,10 @@ const snippets = snippetsFrom(connectingMarkdown);
     margin-right: 0.25rem;
     color: var(--varroa-text-dim);
     cursor: pointer;
+  }
+
+  .varroa-snippets__label:hover {
+    color: var(--varroa-text);
   }
 
   .varroa-snippets__radio:focus-visible + .varroa-snippets__label {

@@ -62,9 +62,9 @@ import compareRows from "../data/compare.generated.json";
       </p>
 
       {compareRows.length > 0 ? (
-        <div class="varroa-compare__table-wrap">
+        <div class="varroa-compare__table-wrap" tabindex="0" role="region" aria-labelledby="compare-caption">
           <table class="varroa-compare__table">
-            <caption class="varroa-visually-hidden">Feature comparison between Varroa and CloudBees CI</caption>
+            <caption id="compare-caption" class="varroa-visually-hidden">Feature comparison between Varroa and CloudBees CI</caption>
             <thead>
               <tr>
                 <th scope="col">Feature</th>
@@ -80,7 +80,7 @@ import compareRows from "../data/compare.generated.json";
                   <td>{row.varroa}</td>
                   <td>{row.cloudbees}</td>
                   <td>
-                    <a class="varroa-link" href={row.source}>
+                    <a href={row.source}>
                       docs
                     </a>{" "}
                     <span class="varroa-compare__verified">(verified {row.verified})</span>
@@ -103,25 +103,25 @@ import compareRows from "../data/compare.generated.json";
         </p>
         <ul>
           <li>
-            <strong>CasC bundles ≈ <a class="varroa-link" href="/docs/config/composed-bundles/">Composed bundles</a>.</strong> Where
+            <strong>CasC bundles ≈ <a href="/docs/config/composed-bundles/">Composed bundles</a>.</strong> Where
             CloudBees CI's Configuration as Code plugin reads a bundle per controller, Varroa's <code class="varroa-mono">ComposedBundle</code>{" "}
             CRD merges ordered git, OCI, and catalog inputs into one resolved <code class="varroa-mono">jenkins.yaml</code>, reused
             across as many controllers as reference it.
           </li>
           <li>
-            <strong>Managed controllers ≈ <a class="varroa-link" href="/docs/architecture/overview/">Controller CRDs</a>.</strong>{" "}
+            <strong>Managed controllers ≈ <a href="/docs/architecture/overview/">Controller CRDs</a>.</strong>{" "}
             Operations Center's managed-controller concept becomes a native Kubernetes object: <code class="varroa-mono">kubectl get controller</code> shows every Jenkins instance in the brood, its phase, and its owning namespace.
           </li>
           <li>
             <strong>What's different.</strong> There's no separate Operations Center process. The operator, gateway, and BFF are the
-            control plane, deployed once per cluster via the <a class="varroa-link" href="/docs/install/helm-install/">Helm chart</a>.
+            control plane, deployed once per cluster via the <a href="/docs/install/helm-install/">Helm chart</a>.
             Authorization is federated from cluster-scoped RBAC CRDs rather than configured per controller, and plugins come from an
-            in-cluster <a class="varroa-link" href="/docs/operations/update-center/">update center</a> Varroa manages, not a per-environment
+            in-cluster <a href="/docs/operations/update-center/">update center</a> Varroa manages, not a per-environment
             mirror you maintain by hand.
           </li>
         </ul>
         <p>
-          Start with the <a class="varroa-link" href="/docs/tutorials/first-controller/">first-controller tutorial</a>: an empty
+          Start with the <a href="/docs/tutorials/first-controller/">first-controller tutorial</a>: an empty
           cluster to a running Jenkins in three steps, no bundle repo required to begin.
         </p>
       </section>

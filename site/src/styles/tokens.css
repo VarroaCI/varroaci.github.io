@@ -42,6 +42,16 @@
   --varroa-text-dim: #c9c0af;
   --varroa-text-faint: #8f8672;
 
+  /* Text on an --varroa-accent fill. Each theme sets its own value, because
+     the light accent is too dark for dark text. */
+  --varroa-on-accent: #16130c;
+
+  /* Links in brochure copy. Both follow the theme through the tokens they
+     read. --varroa-accent is not a link color: on the light background it has
+     a contrast of 4.37:1. */
+  --varroa-link: var(--varroa-accent-high);
+  --varroa-link-hover: var(--varroa-text);
+
   color-scheme: dark;
 }
 
@@ -80,6 +90,7 @@
   --varroa-text-faint: #6d6650;
   --varroa-accent: #a6650f;
   --varroa-accent-high: #7d4b09;
+  --varroa-on-accent: #ffffff;
 
   color-scheme: light;
 }
@@ -140,7 +151,7 @@ body.varroa-brochure {
 
 .varroa-cta--primary {
   background: var(--varroa-accent);
-  color: #16130c;
+  color: var(--varroa-on-accent);
 }
 
 .varroa-cta--primary:hover,
@@ -160,8 +171,17 @@ body.varroa-brochure {
   color: var(--varroa-accent-high);
 }
 
-a.varroa-link {
-  color: var(--varroa-accent-high);
+/* The base style of every link on a brochure page, so a link needs no class.
+ * `:where()` keeps the specificity at zero: the buttons, the header, and the
+ * footer override it with one class. */
+:where(body.varroa-brochure a) {
+  color: var(--varroa-link);
+  text-underline-offset: 0.2em;
+}
+
+:where(body.varroa-brochure a:hover) {
+  color: var(--varroa-link-hover);
+  text-decoration-thickness: 2px;
 }
 
 :focus-visible {

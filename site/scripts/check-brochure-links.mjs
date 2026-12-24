@@ -5,6 +5,9 @@
 // Starlight content collection, so index.astro and compare.astro are unvalidated: a
 // broken brochure link ships with a green build. This closes that gap.
 //
+// It also fails on a link that touches the text next to it. Astro drops a line
+// break between text and a tag, so a space there needs an explicit {" "}.
+//
 // Runs as postbuild because it reads dist/, which does not exist at prebuild time.
 
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
@@ -73,6 +76,33 @@ export function internalHrefs(source) {
   return hrefs;
 }
 
+/** The `<main>` element: brochure copy, without the header and footer menus. */
+export function mainOf(html) {
+  return html.match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? "";
+}
+
+/**
+ * Links with no space between them and the text or inline element next to them.
+ * An opening bracket, quote, slash, or dash may touch the start of a link, and
+ * punctuation may touch its end. A button (`varroa-cta`) is not part of a
+ * sentence, so it may touch the button before it.
+ */
+export function touchingLinks(html) {
+  const inline = "a|b|code|em|i|span|strong";
+  const before = new RegExp(`(?:[\\p{L}\\p{N}.,:!?)\\]]|(?<!&#?\\w+);|</(?:${inline})>)$`, "u");
+  const after = new RegExp(`^(?:[\\p{L}\\p{N}(]|<(?:${inline})\\b(?![^>]*\\bvarroa-cta\\b))`, "u");
+  const found = [];
+  for (const m of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+    const head = html.slice(0, m.index);
+    const tail = html.slice(m.index + m[0].length);
+    const button = /\bvarroa-cta\b/.test(m[1]);
+    if ((!button && before.test(head)) || after.test(tail)) {
+      found.push(m[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim());
+    }
+  }
+  return found;
+}
+
 function readBuilt(route) {
   const candidates = [
     join(DIST, route, "index.html"),
@@ -102,6 +132,10 @@ function main() {
     if (source === null) {
       failures.push(`${page}: no built output at ${route}`);
       continue;
+    }
+
+    for (const text of touchingLinks(mainOf(source))) {
+      failures.push(`${page}: link "${text}" touches the text next to it; write {" "} there`);
     }
 
     for (const href of internalHrefs(source)) {
@@ -139,11 +173,11 @@ function main() {
   }
 
   if (failures.length) {
-    console.error("check-brochure-links: unresolved links on hand-authored pages");
+    console.error("check-brochure-links: bad links on hand-authored pages");
     for (const f of failures) console.error(`  ${f}`);
     process.exit(1);
   }
-  console.log(`check-brochure-links: ${pages.length} pages, all internal links resolve`);
+  console.log(`check-brochure-links: ${pages.length} pages, all internal links resolve and none touches the text next to it`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

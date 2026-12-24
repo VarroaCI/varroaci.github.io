@@ -32,8 +32,8 @@ import Logo from "../assets/logo.svg";
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem 1rem;
-    padding-block: 1rem;
+    gap: 0 1rem;
+    padding-block: 0.5rem;
   }
 
   /* Inline SVG, not an <img>: the wordmark inherits `color` and the mark
@@ -41,7 +41,14 @@ import Logo from "../assets/logo.svg";
      <img> the fills were baked in and the wordmark vanished on light. */
   .varroa-header__brand {
     display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     color: var(--varroa-text);
+  }
+
+  .varroa-header__brand:hover,
+  .varroa-header__brand:focus-visible {
+    color: var(--varroa-accent-high);
   }
 
   .varroa-header__logo {
@@ -50,22 +57,43 @@ import Logo from "../assets/logo.svg";
     width: auto;
   }
 
+  /* The negative margin cancels the padding of the first and last links, so
+     their text stays on the edges of the shell. */
   .varroa-header__nav {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem 1.25rem;
+    column-gap: 0.75rem;
+    margin-inline: -0.25rem;
     font-size: 0.95rem;
+  }
+
+  /* On a phone the five links share one full row. */
+  @media (max-width: 30rem) {
+    .varroa-header__nav {
+      flex: 1 1 100%;
+      column-gap: 0;
+      justify-content: space-between;
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .varroa-header__nav {
+      font-size: 0.9rem;
+    }
   }
 
   @media (max-width: 22rem) {
     .varroa-header__nav {
-      gap: 0.5rem 0.9rem;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
     }
   }
 
   .varroa-header__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
     color: var(--varroa-text-dim);
     text-decoration: none;
   }
