@@ -13,6 +13,7 @@
     "build": "astro build",
     "postbuild": "node scripts/check-brochure-links.mjs && node scripts/check-section-order.mjs && node scripts/check-analytics.mjs",
     "preview": "astro preview",
+    "pictures": "node capture/run.mjs",
     "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
