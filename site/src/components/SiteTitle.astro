@@ -1,11 +1,11 @@
 ---
-// SiteTitle.astro — Starlight's site-title override, so `/docs/` carries the
-// same brand mark as the hand-authored brochure pages (`/`, `/compare/`).
+// SiteTitle.astro — Starlight's site-title override, so the header of `/docs/`
+// carries the brand mark. The brochure pages draw their own mark in
+// SiteHeader.astro.
 //
-// The mark is rendered INLINE, exactly as SiteHeader.astro does, and never as
-// an <img>: an <img> is an isolated document and cannot see the `data-theme`
-// the site sets on the root, which is how the wordmark previously ended up
-// hardcoded near-white and invisible in light mode.
+// The mark is rendered INLINE and never as an <img>: an <img> is an isolated
+// document and cannot see the `data-theme` the site sets on the root, so its
+// wordmark could not follow the theme.
 import Logo from "../assets/logo.svg";
 ---
 

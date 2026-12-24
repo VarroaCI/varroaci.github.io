@@ -1,0 +1,73 @@
+---
+// Brochure.astro: the frame of the five hand-authored pages. It owns the
+// <head>, the choice of the light or the dark version, the header, and the
+// footer. A page gives its text and its own styles.
+import "../styles/brochure.css";
+import ogImage from "../assets/og-image.png";
+import pictures from "../assets/product/pictures.json";
+import Analytics from "../components/Analytics.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+
+interface Props {
+  /** The title of the tab. */
+  title: string;
+  description: string;
+  /** The path of the page, for the address of the social card. */
+  path: string;
+  /** The title and the text of the social card, when they differ from the head. */
+  cardTitle?: string;
+  cardDescription?: string;
+}
+
+const { title, description, path, cardTitle = title, cardDescription = description } = Astro.props;
+const image = new URL(ogImage.src, Astro.site).href;
+const imageText = pictures.find((p) => p.name === "og-image.png")?.alt;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Varroa" />
+    <meta property="og:title" content={cardTitle} />
+    <meta property="og:description" content={cardDescription} />
+    <meta property="og:url" content={new URL(path, Astro.site).href} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content={`${ogImage.width}`} />
+    <meta property="og:image:height" content={`${ogImage.height}`} />
+    <meta property="og:image:alt" content={imageText} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={cardTitle} />
+    <meta name="twitter:description" content={cardDescription} />
+    <meta name="twitter:image" content={image} />
+    <script is:inline>
+      // The system setting selects the light or the dark version, in the
+      // styles. A theme that the person picked in the handbook wins. The
+      // handbook stores "dark" for each first visitor, so a stored "dark"
+      // alone is not a pick. This page stores nothing.
+      (function () {
+        try {
+          var stored = localStorage.getItem("starlight-theme");
+          var picked = localStorage.getItem("varroa-theme-picked") || (stored === "light" && stored);
+          if (picked === "light" || picked === "dark") document.documentElement.dataset.theme = picked;
+        } catch (e) {
+          // Storage inaccessible. The system setting decides.
+        }
+      })();
+    </script>
+    <Analytics />
+  </head>
+  <body class="varroa-brochure">
+    <SiteHeader />
+    <main>
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

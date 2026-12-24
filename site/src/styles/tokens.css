@@ -1,32 +1,17 @@
-/* src/styles/tokens.css — design tokens shared by the brochure pages and
- * the Starlight theme (task 4.1). Dark-first, single amber/honey accent
- * (hive identity); the light theme is derived from the same tokens rather
- * than a separate palette. High-contrast neutral text, monospace accents
- * for CRD/CLI content.
+/* src/styles/tokens.css: the design tokens of the handbook. Dark first, with
+ * one amber accent. The light theme has the same tokens with light values.
  *
- * Starlight also reads a handful of its own `--sl-*` custom properties;
- * we set those from the same `--varroa-*` tokens below so the docs pages
- * and the brochure pages never drift apart.
+ * Starlight reads its own `--sl-*` custom properties. This file sets them from
+ * the `--varroa-*` tokens below. The brochure pages do not load this file:
+ * their values are in brochure.css.
  */
 
 :root {
   /* Brand */
   --varroa-accent: #e8a33d;
   --varroa-accent-high: #ffc266;
-
-  /* Saturated honey, the dashboard's --honey. Unlike --varroa-accent-high it is
-     never redefined for the light theme: it lights the hero's right-hand glow
-     lobe in both, and the light accent-high (#7d4b09) is darker than the accent,
-     so reusing it there darkens the corner instead of lighting it. */
-  --varroa-honey: #e0a21a;
   --varroa-mono-font: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
   --varroa-sans-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-
-  /* Product screenshots are captured in the dashboard's own dark theme, so
-     their frame is deliberately theme-invariant: defined once here and never
-     redefined in the light block, it stays dark in both site themes. */
-  --varroa-shot-frame: #15130f;
-  --varroa-shot-frame-border: #332f24;
 
   /* Dark theme (default) */
   --varroa-bg: #0b0a08;
@@ -41,16 +26,6 @@
   --varroa-text: #f4efe6;
   --varroa-text-dim: #c9c0af;
   --varroa-text-faint: #8f8672;
-
-  /* Text on an --varroa-accent fill. Each theme sets its own value, because
-     the light accent is too dark for dark text. */
-  --varroa-on-accent: #16130c;
-
-  /* Links in brochure copy. Both follow the theme through the tokens they
-     read. --varroa-accent is not a link color: on the light background it has
-     a contrast of 4.37:1. */
-  --varroa-link: var(--varroa-accent-high);
-  --varroa-link-hover: var(--varroa-text);
 
   color-scheme: dark;
 }
@@ -77,8 +52,7 @@
 }
 
 /* Light theme — same tokens, light values. Starlight toggles this by
- * setting `data-theme="light"` on the root; the brochure pages read the
- * same `--varroa-*` custom properties so both surfaces flip together. */
+ * setting `data-theme="light"` on the root. */
 :root[data-theme="light"] {
   --varroa-bg: #faf7f0;
   --varroa-bg-raised: #f1ece1;
@@ -90,7 +64,6 @@
   --varroa-text-faint: #6d6650;
   --varroa-accent: #a6650f;
   --varroa-accent-high: #7d4b09;
-  --varroa-on-accent: #ffffff;
 
   color-scheme: light;
 }
@@ -115,73 +88,6 @@
   --sl-color-gray-4: var(--varroa-text-faint);
   --sl-color-gray-5: var(--varroa-border);
   --sl-color-gray-6: var(--varroa-bg-inset);
-}
-
-/* Brochure-page primitives (Starlight pages use its own component styles;
- * these are consumed by the hand-authored `/` and `/compare` pages and the
- * shared SiteHeader/SiteFooter). */
-body.varroa-brochure {
-  margin: 0;
-  background: var(--varroa-bg);
-  color: var(--varroa-text);
-  font-family: var(--varroa-sans-font);
-  line-height: 1.55;
-}
-
-.varroa-shell {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0 1.5rem;
-}
-
-.varroa-mono {
-  font-family: var(--varroa-mono-font);
-}
-
-.varroa-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.65rem 1.25rem;
-  border-radius: 0.4rem;
-  font-weight: 600;
-  text-decoration: none;
-  border: 1px solid transparent;
-}
-
-.varroa-cta--primary {
-  background: var(--varroa-accent);
-  color: var(--varroa-on-accent);
-}
-
-.varroa-cta--primary:hover,
-.varroa-cta--primary:focus-visible {
-  background: var(--varroa-accent-high);
-}
-
-.varroa-cta--secondary {
-  background: transparent;
-  color: var(--varroa-text);
-  border-color: var(--varroa-border);
-}
-
-.varroa-cta--secondary:hover,
-.varroa-cta--secondary:focus-visible {
-  border-color: var(--varroa-accent);
-  color: var(--varroa-accent-high);
-}
-
-/* The base style of every link on a brochure page, so a link needs no class.
- * `:where()` keeps the specificity at zero: the buttons, the header, and the
- * footer override it with one class. */
-:where(body.varroa-brochure a) {
-  color: var(--varroa-link);
-  text-underline-offset: 0.2em;
-}
-
-:where(body.varroa-brochure a:hover) {
-  color: var(--varroa-link-hover);
-  text-decoration-thickness: 2px;
 }
 
 :focus-visible {

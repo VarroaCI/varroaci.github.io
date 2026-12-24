@@ -1,0 +1,51 @@
+---
+// CodeBlock.astro: a block of code that never scrolls sideways. A line that
+// does not fit wraps after a space or a slash, and its next part starts under
+// the text of the line. A copy of the block holds the text without the wraps.
+interface Props {
+  code: string;
+  [attribute: string]: unknown;
+}
+
+const { code, class: className, ...rest } = Astro.props;
+const lines = code.split("\n").map((text) => ({ text, indent: text.length - text.trimStart().length }));
+---
+
+<pre class:list={["varroa-code", className]} {...rest}><code>{lines.map(({ text, indent }) => <span class="varroa-code__line" style={`--indent:${indent + 2}ch`}>{text.split("/").map((part, i) => i === 0 ? part : <>/<wbr />{part}</>)}{"\n"}</span>)}</code></pre>
+
+<style>
+  .varroa-code {
+    padding: 1.4rem 1.6rem;
+    border: 1px solid var(--b-code-line);
+    border-radius: 0.75rem;
+    background: var(--b-code);
+    color: #fbf4e6;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .varroa-code code {
+    font-family: var(--b-mono);
+  }
+
+  .varroa-code__line {
+    display: block;
+    padding-left: var(--indent);
+    text-indent: calc(-1 * var(--indent));
+  }
+
+  @media (max-width: 68rem) {
+    .varroa-code {
+      font-size: 0.875rem;
+    }
+  }
+
+  @media (max-width: 52rem) {
+    .varroa-code {
+      padding: 1rem 0.9rem;
+      font-size: clamp(0.75rem, 3.15vw, 0.875rem);
+    }
+  }
+</style>

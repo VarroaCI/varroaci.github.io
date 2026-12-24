@@ -1,465 +1,264 @@
 ---
-import { Image } from "astro:assets";
-import ogImage from "../assets/og-image.png";
-import dashboardShot from "../assets/dashboard.webp";
-import controllersShot from "../assets/controllers.webp";
-import detailShot from "../assets/controller-detail.webp";
-// src/pages/index.astro — the varroa.dev brochure landing page. Frozen
-// section order: (1) hero, (2) the three products, (3) MCP showcase +
-// screenshot, (4) screenshot gallery, (5) CloudBees teaser, (6) footer. Order
-// is enforced by scripts/check-section-order.mjs, not by this comment. The
-// brochure carries no scale figures and no internal Varroa jargon.
-import "../styles/tokens.css";
-import SiteBackdrop from "../components/SiteBackdrop.astro";
-import SiteHeader from "../components/SiteHeader.astro";
-import SiteFooter from "../components/SiteFooter.astro";
-import Analytics from "../components/Analytics.astro";
-import McpShowcase from "../components/McpShowcase.astro";
+// src/pages/index.astro: the landing page of varroa.dev. The three products
+// stand directly under the hero. scripts/check-section-order.mjs enforces the
+// order of the sections, and it refuses scale figures and internal Varroa words.
+import Brochure from "../layouts/Brochure.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import FeatureRow from "../components/FeatureRow.astro";
+import ProductPicker from "../components/ProductPicker.astro";
 
 const products = [
   {
-    title: "Pipelines",
-    body: "Push a Jenkinsfile and get builds, logs, and artifacts on a page that is always there. A build keeps going even when the Jenkins behind it is gone.",
-    link: { label: "Read and run pipelines", href: "/docs/tutorials/pipelines/" },
+    name: "Pipelines",
+    text: "Push a Jenkinsfile. The build keeps going even when the Jenkins behind it is gone.",
+    links: [{ label: "Read and run pipelines", href: "/docs/tutorials/pipelines/" }],
+    shot: "pipelines" as const,
   },
   {
-    title: "Classic Jenkins",
-    body: "A Jenkins of your own, with its home, plugins, and configuration. Varroa provisions it, signs you in, and puts it to sleep when idle.",
-    link: { label: "Your first controller", href: "/docs/tutorials/first-controller/" },
+    name: "Classic Jenkins",
+    text: "A Jenkins of your own, with its home, plugins, and configuration.",
+    links: [{ label: "Your first controller", href: "/docs/tutorials/first-controller/" }],
+    shot: "controllers" as const,
   },
   {
-    title: "AI agents",
-    body: "Bring your own agent, or use the assistant in the dashboard. Every action runs as you, with your permissions.",
-    link: { label: "Agents", href: "/agents/" },
+    name: "AI agents",
+    text: "Ask one, schedule one, or connect the one that you already use.",
+    links: [
+      { label: "Agents", href: "/agents/" },
+      { label: "Connect a client", href: "/docs/agents/connecting/" },
+    ],
+    shot: "agent-tasks" as const,
   },
 ];
+
+const clientConfig = `{
+  "mcpServers": {
+    "varroa": {
+      "url": "https://varroa.example.com/api/v1/mcp"
+    }
+  }
+}`;
+
+const install = `helm install varroa \\
+  oci://ghcr.io/varroaci/charts/varroa \\
+  -n varroa-system \\
+  --create-namespace \\
+  -f values.yaml`;
 ---
 
-<html lang="en" data-theme="dark">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>Varroa: Jenkins has evolved</title>
-    <meta
-      name="description"
-      content="GitHub Actions-style pipelines on a stateless Jenkins engine, classic Jenkins controllers as Kubernetes resources, and one MCP endpoint for AI agents."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Varroa" />
-    <meta property="og:title" content={"Varroa: Jenkins has evolved"} />
-    <meta property="og:description" content={"GitHub Actions-style pipelines on a stateless Jenkins engine, classic controllers as Kubernetes resources, and one MCP endpoint for AI agents."} />
-    <meta property="og:url" content={new URL("/", Astro.site).href} />
-    <meta property="og:image" content={new URL(ogImage.src, Astro.site).href} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={"Varroa: Jenkins has evolved"} />
-    <meta name="twitter:description" content={"GitHub Actions-style pipelines on a stateless Jenkins engine, classic controllers as Kubernetes resources, and one MCP endpoint for AI agents."} />
-    <meta name="twitter:image" content={new URL(ogImage.src, Astro.site).href} />
-    <script>
-      // Default first-time visitors to dark theme, mirroring the Starlight
-      // head-script default in astro.config.mjs (see task 2.1/4.1). Only
-      // writes the storage key when absent, so a saved choice is never
-      // overwritten.
-      (function () {
-        try {
-          var stored = localStorage.getItem("starlight-theme");
-          var theme = stored || "dark";
-          document.documentElement.dataset.theme = theme;
-          if (!stored) localStorage.setItem("starlight-theme", "dark");
-        } catch (e) {
-          // Storage inaccessible — the dark default set on <html> above holds.
-        }
-      })();
-    </script>
-    <Analytics />
-  </head>
-  <body class="varroa-brochure">
-    <SiteBackdrop />
-    <SiteHeader />
+<Brochure
+  title="Varroa: Jenkins has evolved"
+  description="Run Jenkinsfiles the way GitHub Actions runs workflows, with no Jenkins server to look after. AI agents explain the builds that break and propose the fix. Open source, on your own Kubernetes."
+  path="/"
+>
+  <section class="varroa-hero varroa-shell">
+    <h1>Jenkins has evolved.</h1>
+    <div>
+      <p>
+        Run Jenkinsfiles the way GitHub Actions runs workflows, with no Jenkins server to run, back up, or restart. Then
+        let an agent handle the builds that break.
+      </p>
+      <div class="varroa-ctas">
+        <a class="varroa-cta varroa-cta--primary" href="/docs/install/prerequisites/">Get started</a>
+        <a class="varroa-cta varroa-cta--secondary" href="https://github.com/VarroaCI/varroa-jenkins">View on GitHub</a>
+      </div>
+    </div>
+  </section>
 
-    <main>
-      <!-- (1) Hero -->
-      <section class="varroa-shell varroa-hero">
-        <h1>Jenkins has evolved.</h1>
-        <p class="varroa-hero__sub">
-          Run Jenkinsfiles the way GitHub Actions runs workflows, with no Jenkins server to run, back up, or restart.
-          Or run a classic Jenkins that is yours alone.
-        </p>
-        <div class="varroa-hero__ctas">
-          <a class="varroa-cta varroa-cta--primary" href="/docs/install/prerequisites/">Get started</a>
-          <a class="varroa-cta varroa-cta--secondary" href="https://github.com/VarroaCI/varroa-jenkins">View on GitHub</a>
-        </div>
-      </section>
+  <ProductPicker products={products} />
 
-      <!-- (2) The three products -->
-      <section class="varroa-shell varroa-products" aria-labelledby="products-heading">
-        <h2 id="products-heading" class="varroa-visually-hidden">What Varroa runs</h2>
-        <ul class="varroa-products__grid">
-          {products.map((product) => (
-            <li class="varroa-product">
-              <h3>{product.title}</h3>
-              <p>{product.body}</p>
-              <p class="varroa-product__links">
-                <a href={product.link.href}>{product.link.label}</a>
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
+  <section class="varroa-agents varroa-shell varroa-section" id="agents" aria-labelledby="agents-heading">
+    <h2 id="agents-heading">A broken build should come with an explanation</h2>
+    <p class="varroa-lead">
+      Varroa gives an agent the same things that a colleague would ask for: the log, the change, the history of the job,
+      and permission to act.
+    </p>
 
-      <!-- (3) MCP showcase + screenshot -->
-      <section class="varroa-shell varroa-mcp" aria-labelledby="mcp-heading">
-        <h2 id="mcp-heading">Drive the fleet with an AI agent</h2>
-        <p class="varroa-mcp__intro">
-          One agent session: it stands up a Jenkins, runs a job, and reads the result.
-        </p>
-        <McpShowcase />
-        <figure class="varroa-shots">
-          <button
-            type="button"
-            class="varroa-shots__frame"
-            data-lightbox-open
-            data-lightbox-src={dashboardShot.src}
-            data-lightbox-alt="Varroa dashboard, full size: a phase bar for six Jenkins controllers across three namespaces, a short list of controllers that need a look, and a recent activity feed."
-            aria-label="Expand the dashboard screenshot"
-          >
-          <Image
-            src={dashboardShot}
-            alt="Varroa dashboard showing a fleet overview: a phase bar for six Jenkins controllers across three namespaces, a short list of controllers that need a look, and a recent activity feed."
-            widths={[720, 1080, 1440]}
-            sizes="(min-width: 60rem) 60rem, 100vw"
-            loading="lazy"
-          />
-          </button>
-          <figcaption>
-            The fleet overview: the phase of every controller, the controllers that need a look, and recent activity in one place.{" "}
-            <span class="varroa-shots__hint">Tap to expand.</span>
-          </figcaption>
-        </figure>
+    <FeatureRow title="Ask why it failed" shot="assistant" side="left">
+      <p>
+        The assistant opens beside the build. It names the cause, shows the steps that it took, and proposes the next
+        action. You approve the action, or you close the panel.
+      </p>
+      <p><a class="varroa-more" href="/docs/agents/assistant/">The assistant</a></p>
+    </FeatureRow>
 
-        <dialog class="varroa-lightbox" data-lightbox aria-label="Screenshot, expanded">
-          <form method="dialog" class="varroa-lightbox__close-form">
-            <button class="varroa-lightbox__close" aria-label="Close">&#215;</button>
-          </form>
-          <img data-lightbox-img src={dashboardShot.src} alt="" />
-        </dialog>
-      </section>
+    <FeatureRow title="Give it the whole job" shot="task-approval" side="right">
+      <p>
+        Run your own agent image on a schedule, on a webhook, or on a pull request comment. It works in a sandbox and
+        comes back with a review, an issue, or a pull request that waits for you.
+      </p>
+      <p><a class="varroa-more" href="/docs/agents/agent-tasks/">Agent tasks</a></p>
+    </FeatureRow>
 
-      <!-- (4) Fleet and audit screenshots -->
-      <section class="varroa-shell varroa-gallery" aria-labelledby="gallery-heading">
-        <h2 id="gallery-heading" class="varroa-gallery__heading">Every controller, and everything that happened to it</h2>
-        <div class="varroa-gallery__grid">
-          <figure class="varroa-shots">
-            <button
-              type="button"
-              class="varroa-shots__frame"
-              data-lightbox-open
-              data-lightbox-src={controllersShot.src}
-              data-lightbox-alt="The Varroa controllers table, full size: five controllers across two clusters in connected, provisioning, and hibernated phases, with version and connection state."
-              aria-label="Expand the controllers screenshot"
-            >
-              <Image
-                src={controllersShot}
-                alt="The Varroa controllers table: five controllers across two clusters, showing connected, provisioning, and hibernated phases."
-                widths={[480, 720, 1080]}
-                sizes="(min-width: 60rem) 30rem, 100vw"
-                loading="lazy"
-              />
-            </button>
-            <figcaption>
-              One table for the fleet, across clusters and phases.{" "}
-              <span class="varroa-shots__hint">Tap to expand.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="varroa-shots">
-            <button
-              type="button"
-              class="varroa-shots__frame"
-              data-lightbox-open
-              data-lightbox-src={detailShot.src}
-              data-lightbox-alt="A single Varroa controller page, full size: bundle, apply, and Jenkins status across the top, followed by its activity history and spec."
-              aria-label="Expand the controller detail screenshot"
-            >
-              <Image
-                src={detailShot}
-                alt="A single Varroa controller: bundle, apply, and Jenkins status, with its activity history below."
-                widths={[480, 720, 1080]}
-                sizes="(min-width: 60rem) 30rem, 100vw"
-                loading="lazy"
-              />
-            </button>
-            <figcaption>
-              One controller in depth: what it should run, what was applied, and what Jenkins reports.{" "}
-              <span class="varroa-shots__hint">Tap to expand.</span>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <!-- (5) CloudBees teaser -->
-      <section class="varroa-shell varroa-teaser" aria-labelledby="teaser-heading">
-        <h2 id="teaser-heading">Already running CloudBees CI?</h2>
+    <div class="varroa-connect">
+      <div>
+        <h3>Use the agent that you have</h3>
         <p>
-          See how Varroa's CRD-native controllers, bundles, and RBAC federation line up against CloudBees CI, and what changes if you
-          migrate.
+          Connect Claude Code, Cursor, GitHub Copilot, or another MCP client. Sign in, or give it an API key. It can start
+          a build, read a log, and change a controller, as far as your own permissions go.
         </p>
-        <a class="varroa-cta varroa-cta--secondary" href="/compare/">Compare Varroa to CloudBees CI</a>
-      </section>
-    </main>
+        <p><a class="varroa-more" href="/docs/agents/connecting/">Connect a client</a></p>
+      </div>
+      <CodeBlock code={clientConfig} />
+    </div>
+  </section>
 
-    <SiteFooter />
-  </body>
-</html>
+  <section class="varroa-limits varroa-soft varroa-section" aria-labelledby="limits-heading">
+    <div class="varroa-shell varroa-limits__grid">
+      <div>
+        <h2 id="limits-heading">What an agent may not do</h2>
+        <p class="varroa-lead">
+          Agents are optional. None acts until you turn it on or connect it, and these limits hold whatever the prompt
+          says.
+        </p>
+      </div>
+      <dl>
+        <div>
+          <dt>See more than its owner</dt>
+          <dd>
+            The assistant and your own client act as you. An agent that runs by itself has its own name and its own
+            permissions.
+          </dd>
+        </div>
+        <div>
+          <dt>Push to your repository without you</dt>
+          <dd>
+            The pull request of an agent task waits for an approval. You can drop that step for one task at a time.
+          </dd>
+        </div>
+        <div>
+          <dt>Hold a key in its sandbox</dt>
+          <dd>
+            The sandbox has no credential in it. Varroa adds the key to a request on the way out, and only for the hosts
+            that you list.
+          </dd>
+        </div>
+        <div>
+          <dt>Work without a trace</dt>
+          <dd>Each change goes into the activity log under the name that the agent acts as: yours, or its own.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
 
-<script>
-  // Native <dialog> lightbox: Esc-to-close and focus trapping come free.
-  const dialog = document.querySelector("[data-lightbox]");
-  const image = document.querySelector("[data-lightbox-img]");
-  const openers = document.querySelectorAll("[data-lightbox-open]");
-  if (dialog instanceof HTMLDialogElement && image instanceof HTMLImageElement) {
-    for (const opener of openers) {
-      opener.addEventListener("click", () => {
-        image.src = opener.dataset.lightboxSrc ?? "";
-        image.alt = opener.dataset.lightboxAlt ?? "";
-        dialog.showModal();
-        // When the image is wider than the dialog (phones pan rather than
-        // shrink), start centred on the content, not pinned to the sidebar.
-        const centre = () => {
-          const overflow = dialog.scrollWidth - dialog.clientWidth;
-          if (overflow > 0) dialog.scrollLeft = overflow / 2;
-        };
-        image.complete ? centre() : image.addEventListener("load", centre, { once: true });
-      });
-    }
-    // Clicking the backdrop closes: the dialog element's own box is the
-    // backdrop hit area, so only a click outside the image should dismiss.
-    dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) dialog.close();
-    });
-  }
-</script>
+  <section class="varroa-jenkins varroa-shell varroa-section" aria-labelledby="jenkins-heading">
+    <h2 id="jenkins-heading">The Jenkins part got better too</h2>
+
+    <FeatureRow title="Builds outlive the server" shot="build" side="right">
+      <p>
+        Logs, stages, tests, and artifacts are on the build page while it runs and long after. When a Jenkins process dies
+        under a pipeline, another one continues the build.
+      </p>
+      <p><a class="varroa-more" href="/docs/tutorials/pipelines/">Read and run pipelines</a></p>
+    </FeatureRow>
+
+    <FeatureRow title="Classic controllers, managed" shot="controller" side="left">
+      <p>
+        Varroa provisions each one from a description in Git, signs you in, keeps its plugins in step, and can put it to
+        sleep when it is idle.
+      </p>
+      <p><a class="varroa-more" href="/docs/tutorials/first-controller/">Your first controller</a></p>
+    </FeatureRow>
+  </section>
+
+  <section class="varroa-install varroa-shell" aria-labelledby="install-heading">
+    <div>
+      <h2 id="install-heading">Install it with Helm</h2>
+      <p>
+        Varroa is open source and runs on your own Kubernetes. Coming from CloudBees CI? <a href="/compare/"
+          >See the comparison</a
+        >.
+      </p>
+    </div>
+    <div>
+      <CodeBlock code={install} />
+      <p class="varroa-ctas">
+        <a class="varroa-cta varroa-cta--primary" href="/docs/install/helm-install/">Read the install guide</a>
+      </p>
+    </div>
+  </section>
+</Brochure>
 
 <style>
-  .varroa-hero {
-    padding-block: 4rem 3rem;
+  .varroa-agents h2 {
+    max-width: 52rem;
   }
 
-  .varroa-hero h1 {
-    font-size: clamp(2rem, 4.5vw, 3rem);
-    line-height: 1.15;
-    margin: 0 0 1.25rem;
-    max-width: 44rem;
+  .varroa-jenkins h2 {
+    max-width: 50rem;
   }
 
-  .varroa-hero__sub {
-    max-width: 42rem;
-    color: var(--varroa-text-dim);
-    font-size: 1.1rem;
-    margin: 0 0 1.25rem;
-  }
-
-
-  .varroa-hero__ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-
-
-  .varroa-products {
-    padding-block: 1rem 3rem;
-  }
-
-  .varroa-products__grid {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .varroa-connect,
+  .varroa-limits__grid,
+  .varroa-install {
     display: grid;
-    gap: 1.5rem;
-    grid-template-columns: 1fr;
+    gap: 2rem clamp(2rem, 6vw, 6rem);
   }
 
-  @media (min-width: 60rem) {
-    .varroa-products__grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
+  .varroa-connect {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    margin-top: clamp(3.5rem, 6vw, 6rem);
   }
 
-  .varroa-product {
-    padding: 1.5rem;
-    border: 1px solid var(--varroa-border);
-    border-radius: 0.5rem;
-    background: var(--varroa-bg-raised);
+  .varroa-connect p {
+    max-width: 34rem;
+    margin-top: 1rem;
+    color: var(--b-dim);
+    font-size: 1.125rem;
   }
 
-  .varroa-product h3 {
-    margin: 0 0 0.75rem;
-    font-size: 1.15rem;
-    color: var(--varroa-accent-high);
+  .varroa-limits__grid,
+  .varroa-install {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
 
-  .varroa-product p {
-    margin: 0 0 0.75rem;
-    color: var(--varroa-text-dim);
-    font-size: 0.95rem;
+  .varroa-limits__grid {
+    row-gap: 3rem;
   }
 
-  .varroa-product p.varroa-product__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    margin-bottom: 0;
-  }
-
-  .varroa-mcp {
-    padding-block: 2rem 3rem;
-    border-top: 1px solid var(--varroa-border);
-  }
-
-  .varroa-mcp__intro {
-    max-width: 46rem;
-    color: var(--varroa-text-dim);
-    margin: 0.5rem 0 2rem;
-  }
-
-  .varroa-shots {
-    margin: 2.5rem 0 0;
-  }
-
-  .varroa-shots__frame {
-    display: block;
-    width: 100%;
-    cursor: zoom-in;
-    appearance: none;
-    font: inherit;
-    color: inherit;
-    text-align: inherit;
-    padding: 0.75rem;
-    background: var(--varroa-shot-frame);
-    border: 1px solid var(--varroa-shot-frame-border);
-    border-radius: 12px;
-  }
-
-  .varroa-shots img {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    border-radius: 6px;
-  }
-
-  .varroa-shots__hint {
-    white-space: nowrap;
-  }
-
-  .varroa-lightbox {
-    padding: 0;
-    border: 1px solid var(--varroa-shot-frame-border);
-    border-radius: 12px;
-    background: var(--varroa-shot-frame);
-    max-width: min(96vw, 1600px);
-    max-height: 92vh;
-    overflow: auto;
-    overscroll-behavior: contain;
-  }
-
-  .varroa-lightbox::backdrop {
-    background: rgb(0 0 0 / 0.72);
-  }
-
-  .varroa-lightbox img {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 92vh;
-    object-fit: contain;
-  }
-
-  /* On a phone, fitting a 2160px dashboard into ~360px makes it unreadable.
-     Render it large enough to read and let the dialog pan instead. */
-  @media (max-width: 48rem) {
-    .varroa-lightbox img {
-      width: 760px;
-      max-width: none;
-      max-height: none;
-    }
-  }
-
-  .varroa-lightbox__close-form {
-    position: fixed;
-    top: 1rem;
-    right: 1rem;
-    margin: 0;
-    z-index: 1;
-  }
-
-  .varroa-lightbox__close {
-    width: 2.25rem;
-    height: 2.25rem;
-    font-size: 1.4rem;
-    line-height: 1;
-    cursor: pointer;
-    color: #f4efe6;
-    background: rgb(0 0 0 / 0.55);
-    border: 1px solid var(--varroa-shot-frame-border);
-    border-radius: 999px;
-  }
-
-  .varroa-lightbox__close:hover {
-    background: rgb(0 0 0 / 0.8);
-  }
-
-  .varroa-shots figcaption {
-    margin-top: 0.75rem;
-    font-size: 0.9rem;
-    color: var(--varroa-text-dim);
-  }
-
-  .varroa-gallery {
-    padding-block: 1rem 2rem;
-  }
-
-  .varroa-gallery__heading {
-    font-size: 1.35rem;
-    margin: 0 0 1.5rem;
-  }
-
-  .varroa-gallery__grid {
+  .varroa-limits dl {
     display: grid;
-    gap: 1.5rem;
-    grid-template-columns: 1fr;
+    gap: 2.25rem;
   }
 
-  @media (min-width: 60rem) {
-    .varroa-gallery__grid {
-      grid-template-columns: 1fr 1fr;
-    }
+  .varroa-limits dt {
+    font-size: 1.5rem;
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 
-  .varroa-gallery .varroa-shots {
-    margin: 0;
+  .varroa-limits dd {
+    max-width: 36rem;
+    margin-top: 0.45rem;
+    color: var(--b-dim);
+    font-size: 1.125rem;
   }
 
-  .varroa-teaser {
-    padding-block: 2rem 4rem;
-    border-top: 1px solid var(--varroa-border);
+  .varroa-install {
+    padding-bottom: clamp(4.5rem, 9vw, 8.5rem);
   }
 
-  .varroa-teaser p {
+  .varroa-install h2 + p {
     max-width: 40rem;
-    color: var(--varroa-text-dim);
-    margin: 0.5rem 0 1.5rem;
+    margin-top: 1.25rem;
+    color: var(--b-dim);
+    font-size: 1.125rem;
   }
 
-  .varroa-visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+  @media (max-width: 68rem) {
+    .varroa-connect {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+
+  @media (max-width: 52rem) {
+    .varroa-connect,
+    .varroa-limits__grid,
+    .varroa-install {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

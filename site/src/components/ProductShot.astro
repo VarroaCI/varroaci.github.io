@@ -1,0 +1,119 @@
+---
+// ProductShot.astro: one picture of the dashboard. A picture has four files in
+// assets/product/: light and dark, desktop and phone. Each file has its own size
+// and its own text in pictures.json, so each one is an image of its own. The
+// styles show one of the four, and a browser does not load a lazy image that is
+// not shown. The styles do the selection, because no media query can see the
+// theme that a person picked in the handbook.
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import pictures from "../assets/product/pictures.json";
+
+interface Props {
+  /** The name of the picture, without the endings of the four files. */
+  name: string;
+  /** "band" is as wide as the page, and "row" stands beside a text. */
+  place: "band" | "row";
+  /** True for the picture at the top of the page. */
+  first?: boolean;
+}
+
+const { name, place, first = false } = Astro.props;
+
+// The width on a desktop in CSS pixels, and the pages that show the phone file.
+// The styles below have the same two limits.
+const { width, phonePage, widePage } = {
+  band: { width: 1232, phonePage: "(width <= 33rem)", widePage: "(width > 33rem)" },
+  row: { width: 776, phonePage: "(width <= 68rem)", widePage: "(width > 68rem)" },
+}[place];
+
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/product/*.webp", { eager: true });
+
+// Without JavaScript a browser loads each lazy image at once. The three images
+// that do not show then get an empty picture.
+const EMPTY = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+const shots = await Promise.all(
+  ["", "-dark", "-phone", "-phone-dark"].map(async (ending) => {
+    const fileName = `${name}${ending}.webp`;
+    const file = files[`../assets/product/${fileName}`]?.default;
+    const picture = pictures.find((p) => p.name === fileName);
+    if (!file || !picture) throw new Error(`ProductShot: ${fileName} is not in assets/product/ and in pictures.json`);
+    if (file.width !== picture.width || file.height !== picture.height) {
+      throw new Error(`ProductShot: pictures.json has a wrong size for ${fileName}`);
+    }
+    const theme = ending.endsWith("-dark") ? "dark" : "light";
+    const form = ending.startsWith("-phone") ? "phone" : "wide";
+    const small = form === "wide" && (await getImage({ src: file, width, format: "webp", quality: 90 }));
+    const hiddenBy = [`(prefers-color-scheme: ${theme === "dark" ? "light" : "dark"})`, form === "phone" ? widePage : phonePage];
+    return {
+      ...picture,
+      src: file.src,
+      srcset: small ? `${small.src} ${width}w, ${file.src} ${file.width}w` : undefined,
+      sizes: small ? `${width}px` : undefined,
+      classes: ["varroa-shot-file", `varroa-shot-file--${theme}`, `varroa-shot-file--${place}-${form}`],
+      hidden: hiddenBy.map((query) => `(scripting: none) and ${query}`).join(", "),
+    };
+  }),
+);
+---
+
+{shots.map(({ src, srcset, sizes, width, height, alt, classes, hidden }) => (
+  <picture class:list={classes}>
+    <source media={hidden} srcset={EMPTY} />
+    <img {src} {srcset} {sizes} {width} {height} {alt} loading="lazy" decoding="async" fetchpriority={first ? "high" : undefined} />
+  </picture>
+))}
+
+<style>
+  .varroa-shot-file,
+  .varroa-shot-file img {
+    display: block;
+  }
+
+  .varroa-shot-file img {
+    width: 100%;
+    height: auto;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .varroa-shot-file--light {
+      display: none;
+    }
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme="dark"])) .varroa-shot-file--dark {
+      display: none;
+    }
+  }
+
+  :global(:root[data-theme="dark"]) .varroa-shot-file--light,
+  :global(:root[data-theme="light"]) .varroa-shot-file--dark {
+    display: none;
+  }
+
+  @media (width <= 33rem) {
+    .varroa-shot-file.varroa-shot-file--band-wide {
+      display: none;
+    }
+  }
+
+  @media (width > 33rem) {
+    .varroa-shot-file.varroa-shot-file--band-phone {
+      display: none;
+    }
+  }
+
+  @media (width <= 68rem) {
+    .varroa-shot-file.varroa-shot-file--row-wide {
+      display: none;
+    }
+  }
+
+  @media (width > 68rem) {
+    .varroa-shot-file.varroa-shot-file--row-phone {
+      display: none;
+    }
+  }
+</style>

@@ -16,8 +16,7 @@ export default defineConfig({
       components: {
         // Wraps Starlight's default Head and adds the mermaid renderer.
         Head: "./src/components/Head.astro",
-        // Carries the brochure's brand mark into /docs/ so the header is
-        // consistent across /, /compare/ and the handbook.
+        // Carries the brand mark into the header of /docs/.
         SiteTitle: "./src/components/SiteTitle.astro",
       },
       description: "Kubernetes-native Jenkins fleet management",
@@ -49,21 +48,31 @@ export default defineConfig({
         {
           tag: "script",
           content: `
-            // Default first-time visitors to dark theme. Only writes the
-            // storage key when it is absent, so a visitor's previously
-            // saved selection (light or dark) is never overwritten. Must
-            // run before Starlight's own theme script reads the key, so
-            // it is injected via the head config rather than a body
-            // script.
+            // A first visitor gets the dark theme. This script writes the
+            // theme only when nothing is stored, so it never replaces a pick,
+            // and "" is the pick "Auto". It must run before Starlight's own
+            // theme script reads the key.
+            //
+            // "varroa-theme-picked" holds the last theme that the person
+            // picked. The brochure pages read it, because the stored theme
+            // does not tell a pick from this default.
             (function () {
               try {
-                if (!localStorage.getItem("starlight-theme")) {
+                if (localStorage.getItem("starlight-theme") === null) {
                   localStorage.setItem("starlight-theme", "dark");
                 }
               } catch (e) {
                 // Storage inaccessible (private mode, disabled storage) —
                 // Starlight's own default handles this visitor instead.
               }
+              document.addEventListener("change", function (event) {
+                if (!event.target.closest("starlight-theme-select")) return;
+                try {
+                  localStorage.setItem("varroa-theme-picked", event.target.value);
+                } catch (e) {
+                  // Storage inaccessible. The pick holds for this page only.
+                }
+              });
             })();
           `,
         },

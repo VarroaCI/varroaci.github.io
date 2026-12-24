@@ -1,0 +1,280 @@
+/* The look of the brochure pages. Only layouts/Brochure.astro loads this file.
+ * The handbook reads tokens.css and never sees a value of this file. */
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("/fonts/hanken-grotesk.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Spline Sans Mono";
+  src: url("/fonts/spline-sans-mono.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+/* The fallback while Hanken Grotesk loads: Arial at the width and the line
+ * position of Hanken Grotesk, so the text keeps its line breaks. The bold face
+ * needs its own factor. */
+@font-face {
+  font-family: "Hanken Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica");
+  font-weight: 100 600;
+  size-adjust: 101.6%;
+  ascent-override: 98.4%;
+  descent-override: 29.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Hanken Fallback";
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Helvetica Bold");
+  font-weight: 601 900;
+  size-adjust: 95.9%;
+  ascent-override: 104.3%;
+  descent-override: 31.6%;
+  line-gap-override: 0%;
+}
+
+/* Each value has a light form and a dark form. `color-scheme` selects one: the
+ * system setting by default, or the theme that the person picked in the
+ * handbook. layouts/Brochure.astro sets data-theme only for such a pick. */
+:root {
+  color-scheme: light dark;
+
+  --b-ground: light-dark(#ffffff, #120e0a);
+  --b-soft: light-dark(#f5f4f1, #1b1610);
+  --b-ink: light-dark(#17120b, #f7f1e7);
+  --b-dim: light-dark(#554d41, #c4b8a4);
+  --b-line: light-dark(#dcd8d0, #3a3023);
+  --b-control: light-dark(#8d8475, #7b6849);
+  --b-link: light-dark(#7c4700, #f3b557);
+  --b-link-hover: light-dark(#4d2c00, #ffd08a);
+  --b-focus: light-dark(#17120b, #f0ac41);
+  --b-shadow: light-dark(#6e552d80, #000000);
+
+  /* The main button is black on the light page and honey on the dark page. */
+  --b-go: light-dark(#17120b, #f0ac41);
+  --b-go-hover: light-dark(#3b2f1f, #ffc56b);
+  --b-on-go: light-dark(#ffffff, #17120b);
+
+  --b-code: light-dark(#17120b, #0b0805);
+  --b-code-line: light-dark(#17120b, #3a3023);
+
+  /* The honey band is the same on both pages, with near-black text on it. */
+  --b-honey: #f0ac41;
+  --b-honey-hover: #f7c273;
+  --b-on-honey: #17120b;
+  --b-on-honey-control: #7a4d06;
+  --b-card: light-dark(#17120b, #120e0a);
+  --b-on-card: #fbf4e6;
+
+  --b-sans: "Hanken Grotesk", "Hanken Fallback", system-ui, sans-serif;
+  --b-mono: "Spline Sans Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body.varroa-brochure {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--b-ground);
+  color: var(--b-ink);
+  font-family: var(--b-sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+ul,
+dl,
+dd,
+pre {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.9rem, 7.2vw, 5.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+
+h2 {
+  font-size: clamp(2.2rem, 4.8vw, 3.9rem);
+}
+
+h3 {
+  font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+  letter-spacing: -0.025em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--b-link);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--b-link-hover);
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--b-focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--b-honey);
+  color: var(--b-on-honey);
+}
+
+.varroa-shell {
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.varroa-section {
+  padding-block: clamp(4.5rem, 9vw, 8.5rem);
+  scroll-margin-top: 1rem;
+}
+
+.varroa-band {
+  background: var(--b-honey);
+  color: var(--b-on-honey);
+  --b-focus: var(--b-on-honey);
+}
+
+.varroa-soft {
+  background: var(--b-soft);
+}
+
+.varroa-lead {
+  max-width: 40rem;
+  margin-top: 1.25rem;
+  color: var(--b-dim);
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+/* The top of every page: the title at the left, the first sentence at the right. */
+.varroa-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 1.75rem clamp(2rem, 5vw, 5rem);
+  align-items: end;
+  padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(2.5rem, 4vw, 3.5rem);
+}
+
+.varroa-hero p {
+  max-width: 33rem;
+  color: var(--b-dim);
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+.varroa-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.varroa-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding-inline: 1.4rem;
+  border-radius: 99rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.varroa-cta--primary {
+  background: var(--b-go);
+  color: var(--b-on-go);
+}
+
+.varroa-cta--primary:hover {
+  background: var(--b-go-hover);
+  color: var(--b-on-go);
+}
+
+.varroa-cta--secondary {
+  color: var(--b-ink);
+  box-shadow: inset 0 0 0 1.5px var(--b-control);
+}
+
+.varroa-cta--secondary:hover {
+  color: var(--b-ink);
+  box-shadow: inset 0 0 0 2px var(--b-ink);
+}
+
+.varroa-cta:focus-visible {
+  border-radius: 99rem;
+}
+
+/* A link on its own line. The padding makes the target 44px high. */
+.varroa-more {
+  display: inline-block;
+  padding-block: 0.55rem;
+  margin-block: -0.55rem;
+  font-weight: 550;
+}
+
+.varroa-mono {
+  font-family: var(--b-mono);
+}
+
+.varroa-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 52rem) {
+  .varroa-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

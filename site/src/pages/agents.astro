@@ -1,208 +1,293 @@
 ---
-import ogImage from "../assets/og-image.png";
-// src/pages/agents.astro: the agents brochure page. The client snippets come
-// from the "Configure a client" section of docs/agents/connecting.md, so the
-// handbook stays the single source. Copy comes from scripts/agents-page.mjs.
-import "../styles/tokens.css";
-import SiteBackdrop from "../components/SiteBackdrop.astro";
-import SiteHeader from "../components/SiteHeader.astro";
-import SiteFooter from "../components/SiteFooter.astro";
-import Analytics from "../components/Analytics.astro";
+// src/pages/agents.astro: the page about AI agents. It has one section for each
+// row of the table in docs/agents/overview.md, in the same order;
+// scripts/check-section-order.mjs enforces that. The client snippets come from
+// docs/agents/connecting.md, and the title and the description come from
+// scripts/agents-page.mjs.
+import Brochure from "../layouts/Brochure.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import FeatureRow from "../components/FeatureRow.astro";
+import ProductShot from "../components/ProductShot.astro";
 import { snippetsFrom } from "../../scripts/client-snippets.mjs";
 import { AGENTS_PAGE } from "../../scripts/agents-page.mjs";
 import connectingMarkdown from "../../../docs/agents/connecting.md?raw";
 
 const { title, description } = AGENTS_PAGE;
 const snippets = snippetsFrom(connectingMarkdown);
+
+const ways = [
+  { name: "Connect your agent", href: "#connect", acts: "Acts as you.", writes: "Its changes happen at once, inside your permissions." },
+  { name: "The built-in assistant", href: "#assistant", acts: "Acts as you.", writes: "Every change waits for your approval." },
+  { name: "Tenant agents", href: "#tenant-agents", acts: "Acts under its own name.", writes: "It writes where you allow it. Other changes wait." },
+  { name: "Agent tasks", href: "#agent-tasks", acts: "Acts under its own name.", writes: "It hands in the results that you list. A pull request waits." },
+];
 ---
 
-<html lang="en" data-theme="dark">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Varroa" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={new URL("/agents", Astro.site).href} />
-    <meta property="og:image" content={new URL(ogImage.src, Astro.site).href} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={new URL(ogImage.src, Astro.site).href} />
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem("starlight-theme");
-          var theme = stored || "dark";
-          document.documentElement.dataset.theme = theme;
-          if (!stored) localStorage.setItem("starlight-theme", "dark");
-        } catch (e) {
-          // Storage inaccessible. The dark default set on <html> above holds.
-        }
-      })();
-    </script>
-    <Analytics />
-  </head>
-  <body class="varroa-brochure">
-    <SiteBackdrop />
-    <SiteHeader />
-
-    <main class="varroa-shell varroa-agents">
-      <h1>{title}</h1>
-      <p class="varroa-agents__intro">
-        An agent in Varroa acts as a person. It never acts as an administrator token.
+<Brochure title={title} description={description} path="/agents">
+  <section class="varroa-hero varroa-shell">
+    <h1>Put an agent on the broken build</h1>
+    <div>
+      <p>
+        Ask one why a build failed, let one start by itself when something breaks, or connect the one that you already use.
+        None of them acts with an administrator token.
       </p>
+      <div class="varroa-ctas">
+        <a class="varroa-cta varroa-cta--primary" href="/docs/agents/connecting/">Connect a client</a>
+        <a class="varroa-cta varroa-cta--secondary" href="/docs/agents/overview/">Read the docs</a>
+      </div>
+    </div>
+  </section>
 
-      <section class="varroa-agents__section" id="connect" aria-labelledby="connect-heading">
-        <h2 id="connect-heading">Connect your agent</h2>
+  <nav class="varroa-ways varroa-band" aria-label="Four ways to use an agent">
+    <ul class="varroa-shell">
+      {ways.map(({ name, href, acts, writes }) => (
+        <li>
+          <a href={href}>{name}</a>
+          <p>{acts} {writes}</p>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <section class="varroa-way varroa-shell varroa-section varroa-split" id="connect" aria-labelledby="connect-heading">
+    <div>
+      <h2 id="connect-heading">Connect your agent</h2>
+      <p class="varroa-lead">
+        Claude Code, Cursor, GitHub Copilot, or another MCP client can start a build, read a log, and change a controller.
+      </p>
+      <p>
+        Point it at <code class="varroa-mono">https://&lt;dashboard-host&gt;/api/v1/mcp</code> and sign in when it asks. If your
+        client doesn't do OAuth yet, an API key works too. The agent only ever has the permissions you have.
+      </p>
+      <p><a class="varroa-more" href="/docs/agents/connecting/">Connect a client</a></p>
+    </div>
+
+    <div class="varroa-snippets" role="radiogroup" aria-label="MCP client configuration">
+      {snippets.map((s, i) => (
+        <>
+          <input class="varroa-snippets__radio" type="radio" name="client-snippet" id={`snippet-${i}`} checked={i === 0} />
+          <label class="varroa-snippets__label" for={`snippet-${i}`}>{s.label}</label>
+        </>
+      ))}
+      {snippets.map((s, i) => (
+        <CodeBlock class="varroa-snippets__panel" data-panel={String(i)} code={s.code} />
+      ))}
+    </div>
+  </section>
+
+  <section class="varroa-way varroa-soft varroa-section" id="assistant" aria-labelledby="assistant-heading">
+    <div class="varroa-shell">
+      <h2 id="assistant-heading">The built-in assistant</h2>
+      <p class="varroa-lead">
+        It opens beside the build, names the cause, shows the steps that it took, and proposes the next action.
+      </p>
+      <FeatureRow shot="assistant" side="left">
+        <p>It sees what you may see. You set whether the text of a log reaches the model. It records every step. Every write waits for your approval.</p>
         <p>
-          Point any MCP client at <code class="varroa-mono">https://&lt;dashboard-host&gt;/api/v1/mcp</code> and sign in when it
-          asks. If your client doesn't do OAuth yet, an API key works too. The agent only ever has the permissions you have.
+          Point the assistant at an OpenAI-compatible endpoint or the Anthropic API, so a self-hosted model works. Or bring
+          your own key. The dashboard holds it for your login only.
         </p>
+        <p><a class="varroa-more" href="/docs/agents/assistant/">The assistant</a></p>
+      </FeatureRow>
+    </div>
+  </section>
 
-        <div class="varroa-snippets" role="group" aria-label="MCP client configuration">
-          {snippets.map((s, i) => (
-            <>
-              <input class="varroa-snippets__radio" type="radio" name="client-snippet" id={`snippet-${i}`} checked={i === 0} />
-              <label class="varroa-snippets__label" for={`snippet-${i}`}>{s.label}</label>
-            </>
-          ))}
-          {snippets.map((s, i) => (
-            <pre class="varroa-snippets__panel" data-panel={String(i)} tabindex="0" role="region" aria-label={`${s.label} configuration, scrollable`}><code>{s.code}</code></pre>
-          ))}
-        </div>
+  <section class="varroa-way varroa-shell varroa-section varroa-split" id="tenant-agents" aria-labelledby="tenant-agents-heading">
+    <div>
+      <h2 id="tenant-agents-heading">Tenant agents</h2>
+      <p class="varroa-lead">When you open the failed build, an agent has already read it and left a note.</p>
+    </div>
+    <div>
+      <p>
+        A tenant is the people who share one Jenkins setup. Give them an agent of their own. It starts on a failed build, on
+        a missed schedule, or on a request from you.
+      </p>
+      <p>
+        It reads its instructions from a repository, and it can post a note, open an issue, or send a webhook. You turn on
+        each of the three. Every other write needs your approval, unless you grant it.
+      </p>
+      <p class="varroa-way__links">
+        <a class="varroa-more" href="/docs/agents/tenant-agents/">Tenant agents</a>{" "}
+        <a class="varroa-more" href="/docs/agents/safety/">Tenant agent safety</a>
+      </p>
+    </div>
+  </section>
 
-        <a href="/docs/agents/connecting/">Connect a client</a>
-      </section>
-
-      <section class="varroa-agents__section" id="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">The built-in assistant</h2>
-        <p>Bring your own key. The dashboard holds it for your login only.</p>
+  <section class="varroa-way varroa-soft varroa-section" id="agent-tasks" aria-labelledby="agent-tasks-heading">
+    <div class="varroa-shell">
+      <h2 id="agent-tasks-heading">Agent tasks</h2>
+      <p class="varroa-lead">
+        Give an agent the whole job: fix the flaky test, review each pull request, or write the morning report on what
+        failed.
+      </p>
+      <figure class="varroa-wide-shot">
+        <ProductShot name="agent-tasks" place="band" />
+      </figure>
+      <FeatureRow shot="task-approval" side="right">
         <p>
-          Point the assistant at an OpenAI-compatible endpoint or the Anthropic API, so a self-hosted model works.
+          A task runs your own container image, with the agent and the model that you choose. It starts on a schedule, on a
+          webhook, on a pull request comment, or on a failed build.
         </p>
         <p>
-          It sees what you may see, bounded by the data level your tenant sets. It records every step. Every write waits for
-          your approval.
+          It works in a sandbox with no key in it, and it reaches only the hosts that you list. It comes back with a note, a
+          review, an issue, or a pull request that waits for you.
         </p>
-        <a href="/docs/agents/assistant/">The assistant</a>
-      </section>
-
-      <section class="varroa-agents__section" id="tenant-agents" aria-labelledby="tenant-agents-heading">
-        <h2 id="tenant-agents-heading">Tenant agents</h2>
-        <p>Run an agent for a pipelines Tenant. It starts on a failed build, a missed schedule, or a request from you.</p>
-        <p>
-          It reads the Tenant's instructions from a repository, and it can post a note, open an issue, or send the Tenant's
-          webhook. Every write it makes needs your approval, unless you grant it.
-        </p>
-        <p class="varroa-agents__links">
-          <a href="/docs/agents/tenant-agents/">Tenant agents</a>{" "}
-          <a href="/docs/agents/safety/">Tenant agent safety</a>
-        </p>
-      </section>
-    </main>
-
-    <SiteFooter />
-  </body>
-</html>
+        <p><a class="varroa-more" href="/docs/agents/agent-tasks/">Agent tasks</a></p>
+      </FeatureRow>
+    </div>
+  </section>
+</Brochure>
 
 <style>
-  .varroa-agents {
-    padding-block: 3rem 4rem;
+  .varroa-ways ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 clamp(1.5rem, 3vw, 2.5rem);
+    padding-block: clamp(1.25rem, 2vw, 1.75rem);
+    list-style: none;
   }
 
-  .varroa-agents h1 {
-    margin: 0 0 1rem;
-    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  .varroa-ways a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: inherit;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
   }
 
-  .varroa-agents__intro {
-    max-width: 42rem;
-    color: var(--varroa-text-dim);
-    margin: 0 0 2rem;
+  .varroa-ways p {
+    max-width: 25rem;
+    font-size: 1rem;
+    line-height: 1.45;
   }
 
-  .varroa-agents__section {
-    max-width: 46rem;
-    margin-top: 2.5rem;
+  .varroa-split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 2rem clamp(2rem, 6vw, 6rem);
+    align-items: start;
   }
 
-  .varroa-agents__section h2 {
-    margin: 0 0 0.75rem;
+  .varroa-split p:not(.varroa-lead) {
+    max-width: 36rem;
+    margin-top: 1rem;
+    color: var(--b-dim);
+    font-size: 1.125rem;
   }
 
-  .varroa-agents__section p {
-    color: var(--varroa-text-dim);
+  .varroa-split code {
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
   }
 
-  .varroa-agents__links {
+  .varroa-way__links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    margin: 0;
+    gap: 0.5rem 1.6rem;
+  }
+
+  .varroa-wide-shot {
+    margin-top: clamp(2.5rem, 4vw, 4rem);
+    overflow: hidden;
+    border: 1px solid var(--b-line);
+    border-radius: 0.75rem;
+    box-shadow: 0 1.5rem 3.5rem -1.75rem var(--b-shadow);
+    background: var(--b-ground);
+    aspect-ratio: 1232 / 676;
+  }
+
+  /* As on the landing page: the picture keeps its size and the frame cuts it. */
+  @media (min-width: 33.01rem) and (max-width: 68rem) {
+    .varroa-wide-shot :global(img) {
+      width: max(100%, 70rem);
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 33rem) {
+    .varroa-wide-shot {
+      aspect-ratio: auto;
+    }
   }
 
   .varroa-snippets {
     position: relative;
-    margin: 1.25rem 0;
   }
 
   .varroa-snippets__radio {
     position: absolute;
-    opacity: 0;
     width: 1px;
     height: 1px;
+    margin: 0;
+    opacity: 0;
     pointer-events: none;
   }
 
   .varroa-snippets__label {
-    display: inline-block;
-    border: 1px solid var(--varroa-border);
-    border-bottom: none;
-    border-radius: 0.5rem 0.5rem 0 0;
-    padding: 0.4rem 0.9rem;
-    margin-right: 0.25rem;
-    color: var(--varroa-text-dim);
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    margin: 0 0.25rem 0.75rem 0;
+    border-radius: 99rem;
+    box-shadow: inset 0 0 0 1.5px var(--b-control);
+    font-weight: 550;
     cursor: pointer;
   }
 
   .varroa-snippets__label:hover {
-    color: var(--varroa-text);
+    box-shadow: inset 0 0 0 2px var(--b-ink);
   }
 
   .varroa-snippets__radio:focus-visible + .varroa-snippets__label {
-    outline: 2px solid var(--varroa-accent);
+    outline: 3px solid var(--b-focus);
+    outline-offset: 3px;
   }
 
   #snippet-0:checked + .varroa-snippets__label,
   #snippet-1:checked + .varroa-snippets__label,
   #snippet-2:checked + .varroa-snippets__label,
   #snippet-3:checked + .varroa-snippets__label {
-    color: var(--varroa-text);
-    background: var(--varroa-bg-inset);
+    background: var(--b-ink);
+    color: var(--b-ground);
+    box-shadow: none;
   }
 
-  .varroa-snippets__panel {
+  .varroa-snippets :global(.varroa-snippets__panel) {
     display: none;
-    overflow-x: auto;
-    background: var(--varroa-bg-inset);
-    border: 1px solid var(--varroa-border);
-    border-radius: 0.5rem;
-    padding: 1rem;
-    margin: 0 0 1rem;
-    font-size: 0.9rem;
   }
 
-  #snippet-0:checked ~ .varroa-snippets__panel[data-panel="0"],
-  #snippet-1:checked ~ .varroa-snippets__panel[data-panel="1"],
-  #snippet-2:checked ~ .varroa-snippets__panel[data-panel="2"],
-  #snippet-3:checked ~ .varroa-snippets__panel[data-panel="3"] {
+  #snippet-0:checked ~ :global(.varroa-snippets__panel[data-panel="0"]),
+  #snippet-1:checked ~ :global(.varroa-snippets__panel[data-panel="1"]),
+  #snippet-2:checked ~ :global(.varroa-snippets__panel[data-panel="2"]),
+  #snippet-3:checked ~ :global(.varroa-snippets__panel[data-panel="3"]) {
     display: block;
+  }
+
+  @media (max-width: 64rem) {
+    .varroa-ways ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 0.75rem;
+    }
+  }
+
+  @media (max-width: 52rem) {
+    .varroa-split {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 1rem;
+    }
+
+    .varroa-snippets {
+      margin-top: 1rem;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .varroa-ways ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

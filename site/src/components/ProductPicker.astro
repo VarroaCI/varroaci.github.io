@@ -1,0 +1,248 @@
+---
+// ProductPicker.astro: the honey band of the landing page. The three products
+// are one radio group, and the styles show the picture of the checked one. So
+// it works with the keyboard and without JavaScript. The pictures of the other
+// products load when a person opens them.
+import ProductShot from "./ProductShot.astro";
+
+interface Product {
+  name: string;
+  text: string;
+  links: { label: string; href: string }[];
+  shot: string;
+}
+
+const { products } = Astro.props as { products: Product[] };
+---
+
+<section class="varroa-products varroa-band" aria-labelledby="products-heading">
+  <h2 id="products-heading" class="varroa-visually-hidden">What Varroa runs</h2>
+  <div class="varroa-shell">
+    <div class="varroa-picker" role="radiogroup" aria-labelledby="products-heading">
+      {products.map(({ name, text, links }, i) => (
+        <div class="varroa-product">
+          <h3>
+            <input type="radio" name="product" id={`product-${i}`} aria-describedby={`product-${i}-text`} checked={i === 0} />
+            <label for={`product-${i}`}>{name}</label>
+          </h3>
+          <p id={`product-${i}-text`}>{text}</p>
+          <p class="varroa-product__links">
+            {links.map(({ label, href }) => <><a href={href}>{label}</a>{" "}</>)}
+          </p>
+        </div>
+      ))}
+    </div>
+    <div class="varroa-panes" aria-live="polite">
+      {products.map(({ shot }, i) => (
+        <figure class="varroa-pane">
+          <ProductShot name={shot} place="band" first={i === 0} />
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .varroa-products {
+    padding-block-start: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .varroa-picker {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .varroa-product {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0.95rem 1.25rem 0.5rem;
+    border-radius: 0.75rem;
+  }
+
+  .varroa-product h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .varroa-product p {
+    max-width: 25rem;
+    margin-top: 0.3rem;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .varroa-product input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+  }
+
+  /* The name selects the product, and its target is the full card. */
+  .varroa-product label::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 0.75rem;
+    box-shadow: inset 0 0 0 1.5px var(--b-on-honey-control);
+    cursor: pointer;
+  }
+
+  .varroa-product__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin-top: auto !important;
+  }
+
+  /* The links are above the target of the card. */
+  .varroa-product a {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: inherit;
+    font-weight: 550;
+  }
+
+  .varroa-product:hover {
+    background: var(--b-honey-hover);
+  }
+
+  .varroa-product:has(input:checked) {
+    background: var(--b-card);
+    color: var(--b-on-card);
+    --b-focus: var(--b-on-card);
+  }
+
+  .varroa-product:has(input:checked) label::after {
+    box-shadow: none;
+  }
+
+  .varroa-product input:focus-visible + label::after {
+    outline: 3px solid var(--b-on-honey);
+    outline-offset: 3px;
+  }
+
+  .varroa-panes {
+    margin-top: clamp(1rem, 2vw, 1.5rem);
+    overflow: hidden;
+    border: 1px solid var(--b-on-honey-control);
+    border-bottom: 0;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: var(--b-ground);
+    aspect-ratio: 1232 / 676;
+  }
+
+  .varroa-pane {
+    display: none;
+  }
+
+  /* The first product shows when a browser restores no choice. */
+  .varroa-products:not(:has(input:checked)) .varroa-pane:nth-child(1),
+  .varroa-products:has(#product-0:checked) .varroa-pane:nth-child(1),
+  .varroa-products:has(#product-1:checked) .varroa-pane:nth-child(2),
+  .varroa-products:has(#product-2:checked) .varroa-pane:nth-child(3) {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .varroa-pane {
+      animation: varroa-pane-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes varroa-pane-in {
+      from {
+        transform: translateY(0.9rem);
+        opacity: 0.2;
+      }
+    }
+  }
+
+  /* Between a phone and a desktop, the picture keeps its size and the pane cuts
+   * it at the right, so its text stays readable. */
+  @media (min-width: 33.01rem) and (max-width: 68rem) {
+    .varroa-pane :global(img) {
+      width: max(100%, 70rem);
+      max-width: none;
+    }
+  }
+
+  /* On a phone the names are three tabs. The text and the links of the open
+   * product stand below them. */
+  @media (max-width: 52rem) {
+    .varroa-picker {
+      grid-template-columns: auto auto auto;
+      gap: 0.375rem;
+    }
+
+    .varroa-product {
+      display: contents;
+    }
+
+    .varroa-product h3 {
+      position: relative;
+      display: grid;
+      order: 1;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .varroa-product label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 3rem;
+      padding: 0.4rem 0.5rem;
+      border-radius: 0.75rem;
+      text-align: center;
+    }
+
+    .varroa-product label:hover {
+      background: var(--b-honey-hover);
+    }
+
+    .varroa-product input:checked + label {
+      background: var(--b-card);
+      color: var(--b-on-card);
+    }
+
+    .varroa-product > p {
+      display: none;
+      order: 2;
+      grid-column: 1 / -1;
+      /* The text must not change the widths of the tabs. */
+      width: 0;
+      min-width: 100%;
+      margin-top: 0.5rem;
+      font-size: 1.0625rem;
+    }
+
+    .varroa-product:has(input:checked) > p {
+      display: block;
+      color: var(--b-on-honey);
+      --b-focus: var(--b-on-honey);
+    }
+
+    .varroa-product:has(input:checked) > .varroa-product__links {
+      display: flex;
+      margin-top: -0.25rem !important;
+    }
+
+    .varroa-panes {
+      margin-top: 0.5rem;
+    }
+  }
+
+  @media (max-width: 33rem) {
+    .varroa-panes {
+      aspect-ratio: auto;
+    }
+  }
+</style>

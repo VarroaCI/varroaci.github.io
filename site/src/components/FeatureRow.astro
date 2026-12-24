@@ -1,0 +1,91 @@
+---
+// FeatureRow.astro: one row of a page: a title, a text, and a picture of the
+// dashboard. A row without a title belongs to the heading above it. The slot
+// holds the paragraphs.
+import ProductShot from "./ProductShot.astro";
+
+interface Props {
+  title?: string;
+  shot: string;
+  /** The side of the picture on a desktop. */
+  side: "left" | "right";
+}
+
+const { title, shot, side } = Astro.props;
+---
+
+<div class:list={["varroa-row", `varroa-row--${side}`, !title && "varroa-row--untitled"]}>
+  <div>
+    {title && <h3>{title}</h3>}
+    <slot />
+  </div>
+  <figure class="varroa-shot">
+    <ProductShot name={shot} place="row" />
+  </figure>
+</div>
+
+<style>
+  .varroa-row {
+    display: grid;
+    gap: 2rem clamp(2rem, 5vw, 5rem);
+    align-items: center;
+    margin-top: clamp(3.5rem, 6vw, 6rem);
+  }
+
+  .varroa-row--right {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+
+  .varroa-row--left {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  }
+
+  /* The text stands first in the document. On a desktop the picture can be at
+   * the left of it. */
+  .varroa-row--left > .varroa-shot {
+    order: -1;
+  }
+
+  .varroa-row--untitled {
+    margin-top: clamp(1rem, 4vw, 4rem);
+  }
+
+  .varroa-row :global(p) {
+    max-width: 34rem;
+    margin-top: 1rem;
+    color: var(--b-dim);
+    font-size: 1.125rem;
+  }
+
+  .varroa-shot {
+    overflow: hidden;
+    border: 1px solid var(--b-line);
+    border-radius: 0.75rem;
+    box-shadow: 0 1.5rem 3.5rem -1.75rem var(--b-shadow);
+    background: var(--b-soft);
+  }
+
+  /* Two thirds of a narrower page make the desktop picture too small to read.
+   * The phone picture then stands beside the text. */
+  @media (max-width: 68rem) {
+    .varroa-row--left,
+    .varroa-row--right {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .varroa-row--left,
+    .varroa-row--right {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .varroa-row--left > .varroa-shot {
+      order: 0;
+    }
+
+    .varroa-shot {
+      max-width: 28rem;
+    }
+  }
+</style>

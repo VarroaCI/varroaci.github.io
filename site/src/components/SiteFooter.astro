@@ -1,63 +1,74 @@
 ---
-// SiteFooter.astro — shared footer for the hand-authored brochure pages
-// (`/`, `/compare`, `/pricing`, `/contact`). See design.md §4.
+// SiteFooter.astro: the footer of the brochure pages.
 const year = new Date().getFullYear();
 ---
 
 <footer class="varroa-footer">
   <div class="varroa-shell varroa-footer__inner">
+    <p>
+      &copy; {year} Varroa. <a href="https://github.com/VarroaCI/varroa-jenkins/blob/main/LICENSE">AGPL-3.0</a>, with a
+      commercial license.
+    </p>
     <nav aria-label="Footer">
       <a href="/docs/">Docs</a>
       <a href="/pricing/">Pricing</a>
       <a href="/contact/">Contact</a>
       <a href="https://github.com/VarroaCI/varroa-jenkins">GitHub</a>
-      <a href="https://github.com/VarroaCI/varroa-jenkins/blob/main/LICENSE">AGPL-3.0</a>
     </nav>
-    <p class="varroa-footer__copy">&copy; {year} Varroa. Kubernetes-native Jenkins fleet management.</p>
   </div>
 </footer>
 
 <style>
   .varroa-footer {
-    border-top: 1px solid var(--varroa-border);
-    margin-top: 4rem;
-    padding-block: 1.25rem 3rem;
+    border-top: 1px solid var(--b-line);
+    color: var(--b-dim);
   }
 
   .varroa-footer__inner {
     display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.875rem;
-    color: var(--varroa-text-faint);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding-block: 1rem;
   }
 
-  .varroa-footer__inner nav {
+  /* The padding makes the target 44px high and does not move the line. */
+  .varroa-footer p a {
+    padding-block: 0.75rem;
+    color: inherit;
+  }
+
+  .varroa-footer p a:hover {
+    color: var(--b-ink);
+  }
+
+  .varroa-footer nav {
     display: flex;
     flex-wrap: wrap;
-    column-gap: 1.25rem;
+    gap: 0 1.6rem;
   }
 
-  @media (max-width: 24rem) {
-    .varroa-footer__inner nav {
-      column-gap: 0.75rem;
-    }
-  }
-
-  .varroa-footer__inner a {
+  .varroa-footer nav a {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    color: var(--varroa-text-dim);
+    /* The target of the shortest word is 44px wide, and the text stays on the edge. */
+    padding-inline: 0.35rem;
+    margin-inline: -0.35rem;
+    color: var(--b-ink);
+    font-weight: 550;
     text-decoration: none;
   }
 
-  .varroa-footer__inner a:hover,
-  .varroa-footer__inner a:focus-visible {
-    color: var(--varroa-accent-high);
+  @media (max-width: 22rem) {
+    .varroa-footer nav {
+      column-gap: 1.1rem;
+    }
   }
 
-  .varroa-footer__copy {
-    margin: 0;
+  .varroa-footer nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
   }
 </style>

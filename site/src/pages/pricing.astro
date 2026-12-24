@@ -1,199 +1,148 @@
 ---
-import ogImage from "../assets/og-image.png";
-// src/pages/pricing.astro — commercial licensing for Varroa. Same voice rule
-// as index.astro: human-written, jenkinsci/kubernetes-sigs register, no
-// marketing superlatives. No dollar figures on this page — rates are quoted
-// directly while the product bakes; keep the pricing model described here
-// aligned with legal/commercial-license-agreement.md.
-import "../styles/tokens.css";
-import SiteBackdrop from "../components/SiteBackdrop.astro";
-import SiteHeader from "../components/SiteHeader.astro";
-import SiteFooter from "../components/SiteFooter.astro";
-import Analytics from "../components/Analytics.astro";
-
-const description =
-  "Varroa pricing: free under the AGPL at any scale, or a commercial license priced per tenant. Within a tenant, users, agents, controllers, and builds are unlimited.";
+// src/pages/pricing.astro: the licenses of Varroa. The page shows no price:
+// rates are quoted directly. Keep the model that it describes equal to
+// legal/commercial-license-agreement.md.
+import Brochure from "../layouts/Brochure.astro";
 ---
 
-<html lang="en" data-theme="dark">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>Varroa pricing</title>
-    <meta name="description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Varroa" />
-    <meta property="og:title" content={"Varroa pricing"} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={new URL("/pricing", Astro.site).href} />
-    <meta property="og:image" content={new URL(ogImage.src, Astro.site).href} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={"Varroa pricing"} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={new URL(ogImage.src, Astro.site).href} />
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem("starlight-theme");
-          var theme = stored || "dark";
-          document.documentElement.dataset.theme = theme;
-          if (!stored) localStorage.setItem("starlight-theme", "dark");
-        } catch (e) {
-          // Storage inaccessible — the dark default set on <html> above holds.
-        }
-      })();
-    </script>
-    <Analytics />
-  </head>
-  <body class="varroa-brochure">
-    <SiteBackdrop />
-    <SiteHeader />
+<Brochure
+  title="Varroa pricing"
+  description="Varroa pricing: free under the AGPL at any scale, or a commercial license priced per tenant. Within a tenant, users, agents, controllers, and builds are unlimited."
+  path="/pricing"
+>
+  <section class="varroa-hero varroa-shell">
+    <h1>Pricing</h1>
+    <p>
+      You pay per tenant and nothing else. A tenant is the people who share one Jenkins setup, on a classic controller, on
+      pipelines, or on both. Within a tenant, users, build agents, controllers, and builds are unlimited on every tier. A
+      classic controller that belongs to no tenant counts as one tenant. There is no per-seat licensing.
+    </p>
+  </section>
 
-    <main class="varroa-shell varroa-pricing">
-      <h1>Pricing</h1>
-      <p class="varroa-pricing__lede">
-        You pay per tenant and nothing else. A tenant is the people who share
-        one Jenkins setup, on a classic controller, on pipelines, or on both.
-        Within a tenant, users, build agents, controllers, and builds are
-        unlimited on every tier. A classic controller that belongs to no tenant
-        counts as one tenant. There is no per-seat licensing.
-      </p>
-
-      <div class="varroa-pricing__tiers">
-        <section class="varroa-pricing__tier">
-          <h2>Community</h2>
-          <p class="varroa-pricing__price">Free</p>
-          <p>
-            Varroa under the <a
-              href="https://github.com/VarroaCI/varroa-jenkins/blob/main/LICENSE"
-              >AGPL-3.0</a
-            >. Every feature, unlimited tenants, forever. Self-host it,
-            modify it, run your whole fleet on it.
-          </p>
-        </section>
-
-        <section class="varroa-pricing__tier varroa-pricing__tier--featured">
-          <h2>Commercial</h2>
-          <p class="varroa-pricing__price">
-            Per tenant <span>per year</span>
-          </p>
-          <p>
-            Licensed per tenant, not per user, agent, or controller.
-          </p>
-        </section>
-
-        <section class="varroa-pricing__tier">
-          <h2>Site license</h2>
-          <p class="varroa-pricing__price">
-            Flat rate <span>per year</span>
-          </p>
-          <p>
-            Unlimited tenants for a flat rate.
-          </p>
-        </section>
-      </div>
-
-      <section class="varroa-pricing__notes">
-        <h2>How it works</h2>
+  <div class="varroa-band">
+    <div class="varroa-shell varroa-tiers">
+      <section class="varroa-tier">
+        <h2>Community</h2>
+        <p class="varroa-tier__price">Free</p>
         <p>
-          Both licenses cover identical software. There is no enterprise
-          edition, no feature gating, and no license key. The full terms are public:{" "}
-          <a
-            href="https://github.com/VarroaCI/varroa-jenkins/blob/main/COMMERCIAL-LICENSE.md"
-            >licensing overview</a
-          >{" "}
-          and the{" "}
-          <a
-            href="https://github.com/VarroaCI/varroa-jenkins/blob/main/legal/commercial-license-agreement.md"
-            >agreement template</a
-          >.
-        </p>
-        <p>
-          For licensing inquiries: email{" "}
-          <a href="mailto:licensing@varroa.dev">licensing@varroa.dev</a> with
-          a rough tenant count.
+          Varroa under the <a href="https://github.com/VarroaCI/varroa-jenkins/blob/main/LICENSE">AGPL-3.0</a>. Every feature,
+          unlimited tenants, forever. Self-host it, modify it, run your whole fleet on it.
         </p>
       </section>
-    </main>
 
-    <SiteFooter />
-  </body>
-</html>
+      <section class="varroa-tier varroa-tier--featured">
+        <h2>Commercial</h2>
+        <p class="varroa-tier__price">Per tenant <span>per year</span></p>
+        <p>Licensed per tenant, not per user, agent, or controller.</p>
+      </section>
+
+      <section class="varroa-tier">
+        <h2>Site license</h2>
+        <p class="varroa-tier__price">Flat rate <span>per year</span></p>
+        <p>Unlimited tenants for a flat rate.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="varroa-terms varroa-shell varroa-section">
+    <h2>How it works</h2>
+    <div>
+      <p>
+        Both licenses cover identical software. There is no enterprise edition, no feature gating, and no license key. The
+        full terms are public:{" "}
+        <a href="https://github.com/VarroaCI/varroa-jenkins/blob/main/COMMERCIAL-LICENSE.md">licensing overview</a>{" "}
+        and the{" "}
+        <a href="https://github.com/VarroaCI/varroa-jenkins/blob/main/legal/commercial-license-agreement.md"
+          >agreement template</a
+        >.
+      </p>
+      <p>
+        For licensing inquiries: email{" "}
+        <a href="mailto:licensing@varroa.dev">licensing@varroa.dev</a> with a rough tenant count.
+      </p>
+    </div>
+  </section>
+</Brochure>
 
 <style>
-  .varroa-pricing {
-    max-width: 64rem;
-    padding-block: 3rem;
-  }
-
-  .varroa-pricing h1 {
-    margin-bottom: 1.25rem;
-  }
-
-  .varroa-pricing__lede {
-    max-width: 46rem;
-    color: var(--varroa-text-dim);
-    line-height: 1.7;
-    margin-block: 0 2.5rem;
-  }
-
-  .varroa-pricing__tiers {
+  .varroa-tiers {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-    gap: 1.25rem;
-    margin-bottom: 3rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding-block: clamp(1rem, 2vw, 1.5rem);
   }
 
-  .varroa-pricing__tier {
-    border: 1px solid var(--varroa-border);
-    border-radius: 0.5rem;
-    background: var(--varroa-bg-raised);
-    padding: 1.5rem;
+  .varroa-tier {
+    padding: 1.5rem 1.25rem 2rem;
+    border-radius: 0.75rem;
   }
 
-  .varroa-pricing__tier--featured {
-    border-color: var(--varroa-accent);
+  .varroa-tier--featured {
+    background: var(--b-card);
+    color: var(--b-on-card);
   }
 
-  .varroa-pricing__tier h2 {
-    margin-block: 0 0.5rem;
-    font-size: 1.1rem;
+  .varroa-tier h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
   }
 
-  .varroa-pricing__price {
-    font-size: 1.6rem;
-    font-weight: 600;
-    margin-block: 0 1rem;
+  .varroa-tier__price {
+    margin-block: 1.5rem 1rem;
+    font-size: clamp(2rem, 3.2vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
   }
 
-  .varroa-pricing__price span {
+  .varroa-tier__price span {
     display: block;
-    font-size: 0.85rem;
+    margin-top: 0.4rem;
+    font-size: 1rem;
     font-weight: 400;
-    color: var(--varroa-text-faint);
+    line-height: 1.45;
+    letter-spacing: 0;
   }
 
-  .varroa-pricing__tier p {
-    color: var(--varroa-text-dim);
-    line-height: 1.65;
-    margin-block: 0 1rem;
+  .varroa-tier p:last-child {
+    max-width: 25rem;
   }
 
-  .varroa-pricing__notes {
-    max-width: 46rem;
+  .varroa-tier a {
+    color: inherit;
   }
 
-  .varroa-pricing__notes h2 {
-    font-size: 1.2rem;
-    margin-block: 0 0.75rem;
+  .varroa-terms {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 2rem clamp(2rem, 6vw, 6rem);
   }
 
-  .varroa-pricing__notes p {
-    color: var(--varroa-text-dim);
-    line-height: 1.7;
-    margin-block: 0 1rem;
+  .varroa-terms p {
+    max-width: 40rem;
+    color: var(--b-dim);
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .varroa-terms p + p {
+    margin-top: 1.25rem;
+  }
+
+  @media (max-width: 52rem) {
+    .varroa-tiers,
+    .varroa-terms {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .varroa-tier {
+      padding: 1.25rem 1.25rem 1.5rem;
+    }
+
+    .varroa-tier__price {
+      margin-block: 0.75rem 0.5rem;
+    }
   }
 </style>

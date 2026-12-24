@@ -1,0 +1,176 @@
+[
+  {
+    "name": "agent-tasks-dark.webp",
+    "width": 2464,
+    "height": 1352,
+    "alt": "The eight agent tasks of the payments group, with the last run, the triggers, and the next start of each one. One task waits for approval, and one runs."
+  },
+  {
+    "name": "agent-tasks-phone-dark.webp",
+    "width": 1050,
+    "height": 1276,
+    "alt": "The eight agent tasks of the payments group and the last run of each one. One task waits for approval, and one runs."
+  },
+  {
+    "name": "agent-tasks-phone.webp",
+    "width": 1050,
+    "height": 1276,
+    "alt": "The eight agent tasks of the payments group and the last run of each one. One task waits for approval, and one runs."
+  },
+  {
+    "name": "agent-tasks.webp",
+    "width": 2464,
+    "height": 1352,
+    "alt": "The eight agent tasks of the payments group, with the last run, the triggers, and the next start of each one. One task waits for approval, and one runs."
+  },
+  {
+    "name": "assistant-dark.webp",
+    "width": 1552,
+    "height": 1208,
+    "alt": "The log of a failed build at the first error. Beside it, the assistant names the cause, lists the three reads that it made, and asks for approval to restart the build from the integration tests."
+  },
+  {
+    "name": "assistant-phone-dark.webp",
+    "width": 1050,
+    "height": 1310,
+    "alt": "The assistant names the cause of a failed build and asks for approval to restart it from the integration tests."
+  },
+  {
+    "name": "assistant-phone.webp",
+    "width": 1050,
+    "height": 1310,
+    "alt": "The assistant names the cause of a failed build and asks for approval to restart it from the integration tests."
+  },
+  {
+    "name": "assistant.webp",
+    "width": 1552,
+    "height": 1208,
+    "alt": "The log of a failed build at the first error. Beside it, the assistant names the cause, lists the three reads that it made, and asks for approval to restart the build from the integration tests."
+  },
+  {
+    "name": "build-dark.webp",
+    "width": 1552,
+    "height": 1164,
+    "alt": "A build that runs. Four of its nine stages are green, the unit tests run, and the live log shows each test file."
+  },
+  {
+    "name": "build-phone-dark.webp",
+    "width": 1050,
+    "height": 1330,
+    "alt": "The live log of a build on a phone, with the running stage Unit tests."
+  },
+  {
+    "name": "build-phone.webp",
+    "width": 1050,
+    "height": 1330,
+    "alt": "The live log of a build on a phone, with the running stage Unit tests."
+  },
+  {
+    "name": "build.webp",
+    "width": 1552,
+    "height": 1164,
+    "alt": "A build that runs. Four of its nine stages are green, the unit tests run, and the live log shows each test file."
+  },
+  {
+    "name": "controller-dark.webp",
+    "width": 1552,
+    "height": 1107,
+    "alt": "One classic Jenkins controller: the applied configuration, 64 jobs with two running builds, and an activity list with the last builds and one configuration change."
+  },
+  {
+    "name": "controller-phone-dark.webp",
+    "width": 1050,
+    "height": 1350,
+    "alt": "One classic Jenkins controller on a phone: the applied configuration, 64 jobs with two running builds, and the last activity."
+  },
+  {
+    "name": "controller-phone.webp",
+    "width": 1050,
+    "height": 1350,
+    "alt": "One classic Jenkins controller on a phone: the applied configuration, 64 jobs with two running builds, and the last activity."
+  },
+  {
+    "name": "controller.webp",
+    "width": 1552,
+    "height": 1107,
+    "alt": "One classic Jenkins controller: the applied configuration, 64 jobs with two running builds, and an activity list with the last builds and one configuration change."
+  },
+  {
+    "name": "controllers-dark.webp",
+    "width": 2464,
+    "height": 1353,
+    "alt": "A table of classic Jenkins controllers in two clusters, with phase, version, and address. Most are connected, one is hibernated, and one starts."
+  },
+  {
+    "name": "controllers-phone-dark.webp",
+    "width": 1050,
+    "height": 1251,
+    "alt": "Six classic Jenkins controllers in two clusters. Four are connected, one is hibernated, and one starts."
+  },
+  {
+    "name": "controllers-phone.webp",
+    "width": 1050,
+    "height": 1251,
+    "alt": "Six classic Jenkins controllers in two clusters. Four are connected, one is hibernated, and one starts."
+  },
+  {
+    "name": "controllers.webp",
+    "width": 2464,
+    "height": 1353,
+    "alt": "A table of classic Jenkins controllers in two clusters, with phase, version, and address. Most are connected, one is hibernated, and one starts."
+  },
+  {
+    "name": "og-image.png",
+    "width": 1200,
+    "height": 630,
+    "alt": "Varroa. Jenkins has evolved. Below the headline, the Pipelines page with the numbers of the last day."
+  },
+  {
+    "name": "pipelines-dark.webp",
+    "width": 2464,
+    "height": 1352,
+    "alt": "The Pipelines page. Four numbers for the last day, six tenants with their recent results, and a feed with two running builds, two green builds, and one failed build."
+  },
+  {
+    "name": "pipelines-phone-dark.webp",
+    "width": 1050,
+    "height": 1311,
+    "alt": "The run feed on a phone: two running builds, one green build, and one failed build, each with its age, its duration, and its branch."
+  },
+  {
+    "name": "pipelines-phone.webp",
+    "width": 1050,
+    "height": 1311,
+    "alt": "The run feed on a phone: two running builds, one green build, and one failed build, each with its age, its duration, and its branch."
+  },
+  {
+    "name": "pipelines.webp",
+    "width": 2464,
+    "height": 1352,
+    "alt": "The Pipelines page. Four numbers for the last day, six tenants with their recent results, and a feed with two running builds, two green builds, and one failed build."
+  },
+  {
+    "name": "task-approval-dark.webp",
+    "width": 1552,
+    "height": 1164,
+    "alt": "A pull request of an agent task that waits for approval: the repository, the branch, the title, one commit, two changed files, and the buttons Approve and Deny."
+  },
+  {
+    "name": "task-approval-phone-dark.webp",
+    "width": 1050,
+    "height": 1311,
+    "alt": "A pull request of an agent task that waits for approval, with its title, its commit, its two changed files, and the buttons Approve and Deny."
+  },
+  {
+    "name": "task-approval-phone.webp",
+    "width": 1050,
+    "height": 1311,
+    "alt": "A pull request of an agent task that waits for approval, with its title, its commit, its two changed files, and the buttons Approve and Deny."
+  },
+  {
+    "name": "task-approval.webp",
+    "width": 1552,
+    "height": 1164,
+    "alt": "A pull request of an agent task that waits for approval: the repository, the branch, the title, one commit, two changed files, and the buttons Approve and Deny."
+  }
+]
