@@ -103,7 +103,7 @@ function handle(req, res, url) {
     case "clusters":
       return cluster(parts, json, items);
     case "pipelines":
-      return tenant(parts, json, items, quiet);
+      return tenant(parts, json, items, quiet, query);
     case "runs":
       return run(res, parts, json, items);
   }
@@ -116,6 +116,13 @@ function approvals(query) {
 }
 
 function assistantSession(res, parts, query, json) {
+  if (parts[1] === "sessions" && d.TASK_RUNS.some((r) => r.id === parts[2])) {
+    const run = d.TASK_RUNS.find((r) => r.id === parts[2]);
+    if (!parts[3]) return json({ session: d.taskSession(run), approvals: [] });
+    if (parts[3] !== "events") return false;
+    stream(res);
+    return true;
+  }
   if (parts[1] !== "sessions" || parts[2] !== d.SESSION_ID) return false;
   if (!parts[3]) return json({ session: d.SESSION, approvals: [d.APPROVAL] });
   if (parts[3] !== "events") return false;
@@ -131,7 +138,7 @@ function cluster(parts, json, items) {
   return false;
 }
 
-function tenant(parts, json, items, quiet) {
+function tenant(parts, json, items, quiet, query) {
   if (parts[2] === "stream") return quiet();
   if (parts[2] === "jobs" && parts[4] === "runs") return items(d.RUNS.filter((r) => r.jobPath === parts[3]));
   if (parts[2] !== "tasks") return false;
@@ -139,7 +146,15 @@ function tenant(parts, json, items, quiet) {
   const task = d.TASKS.find((t) => t.name === parts[3]);
   if (!task) return false;
   if (!parts[4]) return json(task);
-  return parts[4] === "runs" && json({ items: task.name === d.TASKS[0].name ? d.TASK_RUNS : [], nextCursor: "" });
+  if (parts[4] !== "runs") return false;
+  const rows = task.name === d.TASKS[0].name ? d.TASK_RUNS : [];
+  if (parts[5]) {
+    const run = rows.find((r) => r.id === parts[5]);
+    if (!run) return false;
+    return json(run.pullRequestNumber ? { ...run, pullRequest: d.TASK_PULL_REQUEST } : run);
+  }
+  const pr = query.get("pullRequest");
+  return json({ items: pr ? rows.filter((r) => String(r.pullRequestNumber) === pr) : rows, nextCursor: "" });
 }
 
 function run(res, parts, json, items) {

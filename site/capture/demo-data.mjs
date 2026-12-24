@@ -487,10 +487,17 @@ const trun = (n, trigger, state, started, dur, extra = {}) => ({
   ...extra,
 });
 
+// The pull request 418 has four runs: the run that opened it, a request of a person, an update, and a run that works now.
+const PR_418 = "https://git.example.com/payments/checkout-api/pulls/418";
+export const PR_RUN_ACTIVE = uid(9212);
 export const TASK_RUNS = [
+  trun(PR_RUN_ACTIVE, "manual", "running", 4, 0, { pullRequestNumber: 418, pullRequestUrl: PR_418, followUp: { cause: "request", round: 0 }, endedAt: null, exitCode: null }),
+  // An update starts no sandbox, so its row has no exit code. A person starts it by hand.
+  trun(uid(9211), "manual", "completed", 120, 5, { pullRequestNumber: 418, pullRequestUrl: PR_418, followUp: { cause: "update" }, exitCode: null }),
+  trun(uid(9210), "manual", "completed", 300, 6, { pullRequestNumber: 418, pullRequestUrl: PR_418, followUp: { cause: "request" } }),
   trun(TASK_RUN_ID, "platform", "waiting_approval", since("09:35:00"), 13),
   trun(uid(9201), "cron", "completed", 653, 4),
-  trun(uid(9202), "manual", "completed", 755, 9, { pullRequestUrl: "https://git.example.com/payments/checkout-api/pulls/418" }),
+  trun(uid(9202), "manual", "completed", 755, 9, { pullRequestNumber: 418, pullRequestUrl: PR_418 }),
   trun(uid(9203), "cron", "completed", 893, 3),
   trun(uid(9204), "platform", "completed", 985, 5),
   trun(uid(9205), "cron", "completed", 1133, 11, { pullRequestUrl: "https://git.example.com/payments/checkout-api/pulls/412" }),
@@ -499,6 +506,44 @@ export const TASK_RUNS = [
 ];
 
 const HEAD = sha(77);
+/** The state of each pull request of the demo. A run of the pull request works now until its row ends. */
+export const TASK_PULL_REQUEST = {
+  number: 418,
+  url: PR_418,
+  branch: "varroa/fix-flaky-tests/4d2a6c8e0f17",
+  base: "main",
+  activeRun: PR_RUN_ACTIVE,
+};
+
+/** The prompt of each request of a person. A run with no request has no prompt. */
+const PROMPTS = {
+  [PR_RUN_ACTIVE]: "Keep the retry, and add a test for the timeout.",
+  [uid(9210)]: "Shorten the retry delay to two seconds.",
+};
+
+/** taskSession is the session of one run of the first task, as the session route answers it. */
+export const taskSession = (run) => ({
+  id: run.id,
+  kind: "agent_task",
+  principal: `agent:${NS}/payments/tasks/${TASKS[0].name}`,
+  tenant: "payments",
+  cluster: "us-east",
+  trigger: run.trigger,
+  context: { route: "agent_task", task: TASKS[0].name, ...(PROMPTS[run.id] ? { inputs: { prompt: PROMPTS[run.id] } } : {}) },
+  firstMessage: "",
+  provider: "",
+  model: "",
+  keySource: "tenant",
+  dataSharing: "none",
+  state: run.state,
+  skipReason: run.skipReason ?? null,
+  promptTokens: 0,
+  completionTokens: 0,
+  steps: 0,
+  startedAt: run.startedAt,
+  endedAt: run.endedAt,
+});
+
 export const TASK_APPROVAL = {
   ...APPROVAL,
   id: uid(9250),
