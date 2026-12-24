@@ -17,8 +17,8 @@ import compareRows from "../data/compare.generated.json";
   <section class="varroa-hero varroa-shell">
     <h1>Varroa vs. CloudBees CI</h1>
     <p>
-      A feature-by-feature comparison for tenants evaluating Varroa against CloudBees CI. Every row below is fact-checked
-      against current CloudBees documentation and dated when it was last confirmed.
+      A feature-by-feature comparison for anyone who evaluates Varroa against CloudBees CI. Each row links to the CloudBees
+      page behind it and shows the date of the last check.
     </p>
   </section>
 
@@ -61,28 +61,26 @@ import compareRows from "../data/compare.generated.json";
       <p>The core concepts map over directly, even though the mechanics differ:</p>
       <ul>
         <li>
-          <strong>CasC bundles ≈ <a href="/docs/config/composed-bundles/">Composed bundles</a>.</strong> Where CloudBees CI's
-          Configuration as Code plugin reads a bundle per controller, Varroa's <code class="varroa-mono">ComposedBundle</code>{" "}
-          CRD merges ordered git, OCI, and catalog inputs into one resolved <code class="varroa-mono">jenkins.yaml</code>, reused
-          across as many controllers as reference it.
+          <strong>CasC bundles ≈ <a href="/docs/config/composed-bundles/">Composed bundles</a>.</strong> In Varroa, a bundle is a{" "}
+          <code class="varroa-mono">ComposedBundle</code> object. It merges git, OCI, and catalog inputs in order, and many
+          controllers can use the same one.
         </li>
         <li>
           <strong>Managed controllers ≈ <a href="/docs/architecture/overview/">Controller CRDs</a>.</strong>{" "}
-          Operations Center's managed-controller concept becomes a native Kubernetes object: <code class="varroa-mono"
-            >kubectl get controller</code
-          > shows every Jenkins instance in the brood, its phase, and its owning namespace.
+          In Varroa, a controller is a native Kubernetes object: <code class="varroa-mono"
+            >kubectl get controllers -A</code
+          > lists each Jenkins controller of the cluster, with its namespace, phase, and version.
         </li>
         <li>
-          <strong>What's different.</strong> There's no separate Operations Center process. The operator, gateway, and BFF are
-          the control plane, deployed once per cluster via the <a href="/docs/install/helm-install/">Helm chart</a>. Authorization
-          is federated from cluster-scoped RBAC CRDs rather than configured per controller, and plugins come from an in-cluster{" "}
-          <a href="/docs/operations/update-center/">update center</a> Varroa manages, not a per-environment mirror you maintain by
-          hand.
+          <strong>What's different.</strong> There is no operations center. The control plane is a set of Kubernetes services
+          that the <a href="/docs/install/helm-install/">Helm chart</a> installs. Permissions come from{" "}
+          <a href="/docs/security/jenkins-rbac/">role objects</a> in Kubernetes, not from the bundle. Plugins can come from an
+          optional <a href="/docs/operations/update-center/">update center</a> in the cluster.
         </li>
       </ul>
       <p>
-        Start with the <a href="/docs/tutorials/first-controller/">first-controller tutorial</a>: an empty cluster to a running
-        Jenkins in three steps, no bundle repo required to begin.
+        Start with the <a href="/docs/tutorials/first-controller/">first-controller tutorial</a>. It goes from an empty cluster
+        to a running Jenkins, and you need no bundle repository to begin.
       </p>
     </div>
   </section>
