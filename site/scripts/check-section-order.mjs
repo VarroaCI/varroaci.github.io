@@ -82,18 +82,27 @@ export function internalWordsOf(html) {
   ];
 }
 
-/** The handbook page of each row of the table "Choose a way to connect". */
+/** The name and the handbook page of each row of the table "Choose a way to connect". */
 export function waysFrom(markdown) {
   const section = markdown.split("## Choose a way to connect")[1]?.split("\n## ")[0] ?? "";
-  return [...section.matchAll(/^\|.*\]\(([\w-]+)\.md\)\s*\|\s*$/gm)].map((m) => `/docs/agents/${m[1]}/`);
+  const rows = section.split("\n").filter((line) => line.startsWith("|"));
+  // The first two lines are the head of the table.
+  return rows.slice(2).map((row) => {
+    const page = row.match(/\]\(([\w-]+)\.md(?:#[\w-]+)?\)/)?.[1];
+    return { name: row.split("|")[1].trim(), href: page && `/docs/agents/${page}/` };
+  });
 }
 
-/** Each way whose section is missing from /agents or out of order. The hero is section 0. */
+/** Each way that no section of /agents links. When all have one: a wrong order or number. The hero is section 0. */
 export function missingWays(html, ways) {
   const sections = html.split(/<section\b/).slice(2);
-  const failures = ways.filter((href, i) => !sections[i]?.includes(`href="${href}"`));
-  if (sections.length !== ways.length) failures.push(`${sections.length} sections for ${ways.length} ways`);
-  return failures;
+  const shows = (section, { href }) => section?.includes(`href="${href}"`);
+  const missing = ways.filter((way) => !sections.some((section) => shows(section, way)));
+  if (missing.length) {
+    return missing.map(({ name, href }) => `no section for "${name}" (${href ?? "its row links no page of docs/agents/"})`);
+  }
+  if (sections.length === ways.length && ways.every((way, i) => shows(sections[i], way))) return [];
+  return [`${sections.length} sections for ${ways.length} ways, or a different order`];
 }
 
 function main() {
@@ -120,9 +129,8 @@ function main() {
 
   const ways = waysFrom(readFileSync(OVERVIEW, "utf8"));
   if (!ways.length) failures.push('docs/agents/overview.md has no table under "Choose a way to connect"');
-  const missing = missingWays(agents, ways);
-  if (missing.length) {
-    failures.push(`/agents does not have one section for each way of docs/agents/overview.md: ${missing.join(", ")}`);
+  for (const problem of missingWays(agents, ways)) {
+    failures.push(`/agents (site/src/pages/agents.astro) does not match the table of docs/agents/overview.md: ${problem}`);
   }
 
   for (const [page, html] of [["/", home], ["/agents", agents], ["/compare", read("compare/index.html")]]) {

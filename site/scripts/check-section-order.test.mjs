@@ -52,25 +52,38 @@ const table = `## Choose a way to connect
 | Way | Page |
 |---|---|
 | Your own client | [Connect a client](connecting.md) |
-| An agent task | [Agent tasks](agent-tasks.md) |
+| An agent task | [Agent tasks](agent-tasks.md#start) |
 
 ## What every agent shares
 
 | Other | [Tools](tools.md) |
 `;
 
-test("waysFrom reads the page of each row of the one table", () => {
-  assert.deepEqual(waysFrom(table), ["/docs/agents/connecting/", "/docs/agents/agent-tasks/"]);
+test("waysFrom reads the name and the page of each row of the one table", () => {
+  assert.deepEqual(waysFrom(table), [
+    { name: "Your own client", href: "/docs/agents/connecting/" },
+    { name: "An agent task", href: "/docs/agents/agent-tasks/" },
+  ]);
   assert.deepEqual(waysFrom("# No table"), []);
+});
+
+test("missingWays names each way that has no section", () => {
+  const ways = waysFrom(table.replace("| An agent", "| A robot | [Robots](https://example.com) |\n| An agent"));
+  const hero = '<section><a href="/docs/agents/agent-tasks/">x</a></section>';
+  const client = '<section><a href="/docs/agents/connecting/">x</a></section>';
+  assert.deepEqual(missingWays(hero + client, ways), [
+    'no section for "A robot" (its row links no page of docs/agents/)',
+    'no section for "An agent task" (/docs/agents/agent-tasks/)',
+  ]);
 });
 
 test("missingWays wants one section for each way, in order", () => {
   const ways = waysFrom(table);
-  const hero = '<section><a href="/docs/agents/agent-tasks/">x</a></section>';
-  const [client, task] = ways.map((href) => `<section><a href="${href}">x</a></section>`);
+  const [client, task] = ways.map(({ href }) => `<section><a href="${href}">x</a></section>`);
+  const hero = "<section></section>";
   assert.deepEqual(missingWays(hero + client + task, ways), []);
-  assert.deepEqual(missingWays(hero + client, ways), ["/docs/agents/agent-tasks/", "1 sections for 2 ways"]);
-  assert.deepEqual(missingWays(hero + task + client, ways), ways);
+  assert.deepEqual(missingWays(hero + task + client, ways), ["2 sections for 2 ways, or a different order"]);
+  assert.deepEqual(missingWays(hero + client + task + client, ways), ["3 sections for 2 ways, or a different order"]);
 });
 
 test("scaleFigures catches ratio, percentage, percentile, and mean-latency shapes", () => {

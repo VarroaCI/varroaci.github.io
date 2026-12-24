@@ -190,7 +190,7 @@ function measure(page, type, base64) {
   }, [type, base64]);
 }
 
-/** Writes one file, prints its size, and records it in pictures.json. */
+/** Writes one file, prints its size, and records it in pictures.json with the date of today. */
 function save(file, data, { width, height }, alt) {
   writeFileSync(file, data);
   const shown = path.relative(process.cwd(), file);
@@ -198,6 +198,7 @@ function save(file, data, { width, height }, alt) {
   const list = path.join(pictureDir, "pictures.json");
   const entries = existsSync(list) ? JSON.parse(readFileSync(list, "utf8")) : [];
   const name = path.basename(file);
+  const taken = new Date().toISOString().slice(0, 10);
   const rest = entries.filter((e) => e.name !== name);
-  writeFileSync(list, `${JSON.stringify([...rest, { name, width, height, alt }].sort((a, b) => a.name.localeCompare(b.name)), null, 2)}\n`);
+  writeFileSync(list, `${JSON.stringify([...rest, { name, taken, width, height, alt }].sort((a, b) => a.name.localeCompare(b.name)), null, 2)}\n`);
 }

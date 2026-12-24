@@ -112,7 +112,7 @@ export function parseCompareYaml(text) {
   return rows;
 }
 
-function isValidIsoDate(s) {
+export function isValidIsoDate(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
   if (!m) return false;
   const year = Number(m[1]);

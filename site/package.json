@@ -9,7 +9,7 @@
   "scripts": {
     "predev": "node scripts/sync-docs.mjs && node scripts/validate-compare.mjs && node scripts/check-prose.mjs --strict",
     "dev": "astro dev",
-    "prebuild": "node scripts/sync-docs.mjs && node scripts/validate-compare.mjs && node scripts/check-prose.mjs --strict",
+    "prebuild": "node scripts/sync-docs.mjs && node scripts/validate-compare.mjs && node scripts/check-currency.mjs && node scripts/check-prose.mjs --strict",
     "build": "astro build",
     "postbuild": "node scripts/check-brochure-links.mjs && node scripts/check-section-order.mjs && node scripts/check-analytics.mjs",
     "preview": "astro preview",
