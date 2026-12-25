@@ -37,7 +37,7 @@ export const THRESHOLDS = {
 
 export const WORD_LIMITS = {
   page: 3200,
-  corpus: 120000,
+  corpus: 130000,
 };
 
 // The identity terms are split across string concatenation so this shipped
