@@ -333,6 +333,7 @@ export const NAV = {
   "config/jenkins-theme.md": { label: "Jenkins bar and theme", order: 12 },
   "config/build-cache.md": { label: "Build cache", order: 13 },
   "config/pipeline-secrets.md": { label: "Secrets in a pipeline", order: 14 },
+  "config/agent-task-step.md": { label: "Agent tasks in a pipeline", order: 15 },
 
   "security/authentication.md": { label: "Authentication", order: 1 },
   "security/varroa-rbac.md": { label: "Varroa RBAC", order: 2 },
