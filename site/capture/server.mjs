@@ -112,7 +112,7 @@ function handle(req, res, url) {
 
 function approvals(query) {
   const matches = (key, value) => !query.get(key) || query.get(key) === value;
-  return [d.APPROVAL, d.TASK_APPROVAL].filter((a) => matches("session", a.sessionId) && matches("target_ref", a.targetRef));
+  return [d.APPROVAL, d.TASK_APPROVAL, d.BUILD_APPROVAL].filter((a) => matches("session", a.sessionId) && matches("target_ref", a.targetRef));
 }
 
 function assistantSession(res, parts, query, json) {
@@ -173,7 +173,7 @@ function run(res, parts, json, items) {
     case "changes":
       return items(row.changeSummary ? [{ commit: row.scmRevision, message: row.changeSummary }] : []);
     case "notes":
-      return items(failed ? [d.RUN_NOTE] : []);
+      return items([d.RUN_NOTE, d.RUNNING_NOTE].filter((note) => note.runId === row.runId));
     case "script":
       return json({ script: "", loadedScripts: {}, definitionKind: "script", replayable: true, reason: "" });
     case "restart":
@@ -184,7 +184,7 @@ function run(res, parts, json, items) {
 
 function runDetail(row) {
   const base = { ...row, trigger: undefined, logFinalized: row.status === "COMPLETED", logComplete: true, stages: [] };
-  if (row.buildNumber === RUNNING_BUILD) return { ...base, stages: d.RUNNING_STAGES };
+  if (row.buildNumber === RUNNING_BUILD) return { ...base, stages: d.RUNNING_STAGES, agentTasks: d.RUNNING_TASKS };
   if (row.buildNumber !== FAILED_BUILD) return base;
   return {
     ...base,

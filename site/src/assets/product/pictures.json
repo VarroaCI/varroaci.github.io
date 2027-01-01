@@ -29,59 +29,59 @@
   },
   {
     "name": "assistant-dark.webp",
-    "taken": "2026-12-23",
+    "taken": "2027-01-01",
     "width": 1552,
     "height": 1208,
     "alt": "The log of a failed build at the first error. Beside it, the assistant names the cause, lists the three reads that it made, and asks for approval to restart the build from the integration tests."
   },
   {
     "name": "assistant-phone-dark.webp",
-    "taken": "2026-12-23",
+    "taken": "2027-01-01",
     "width": 1050,
     "height": 1310,
     "alt": "The assistant names the cause of a failed build and asks for approval to restart it from the integration tests."
   },
   {
     "name": "assistant-phone.webp",
-    "taken": "2026-12-23",
+    "taken": "2027-01-01",
     "width": 1050,
     "height": 1310,
     "alt": "The assistant names the cause of a failed build and asks for approval to restart it from the integration tests."
   },
   {
     "name": "assistant.webp",
-    "taken": "2026-12-23",
+    "taken": "2027-01-01",
     "width": 1552,
     "height": 1208,
     "alt": "The log of a failed build at the first error. Beside it, the assistant names the cause, lists the three reads that it made, and asks for approval to restart the build from the integration tests."
   },
   {
     "name": "build-dark.webp",
-    "taken": "2026-12-23",
+    "taken": "2027-01-01",
     "width": 1552,
-    "height": 1164,
-    "alt": "A build that runs. Four of its nine stages are green, the unit tests run, and the live log shows each test file."
+    "height": 1335,
+    "alt": "A build that waits for approval. The bar at the top names the change of an agent task, with the buttons Approve and Deny. Below it, the stage graph shows three checks side by side, one of them a completed review by an agent, and then the stage that waits."
   },
   {
     "name": "build-phone-dark.webp",
-    "taken": "2026-12-23",
+    "taken": "2027-01-01",
     "width": 1050,
-    "height": 1330,
-    "alt": "The live log of a build on a phone, with the running stage Unit tests."
+    "height": 1311,
+    "alt": "The stages of a build on a phone. An agent completed the review of the change, and the stage Add missing tests waits for approval."
   },
   {
     "name": "build-phone.webp",
-    "taken": "2026-12-23",
+    "taken": "2027-01-01",
     "width": 1050,
-    "height": 1330,
-    "alt": "The live log of a build on a phone, with the running stage Unit tests."
+    "height": 1311,
+    "alt": "The stages of a build on a phone. An agent completed the review of the change, and the stage Add missing tests waits for approval."
   },
   {
     "name": "build.webp",
-    "taken": "2026-12-23",
+    "taken": "2027-01-01",
     "width": 1552,
-    "height": 1164,
-    "alt": "A build that runs. Four of its nine stages are green, the unit tests run, and the live log shows each test file."
+    "height": 1335,
+    "alt": "A build that waits for approval. The bar at the top names the change of an agent task, with the buttons Approve and Deny. Below it, the stage graph shows three checks side by side, one of them a completed review by an agent, and then the stage that waits."
   },
   {
     "name": "controller-dark.webp",

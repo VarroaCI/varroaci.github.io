@@ -33,9 +33,6 @@ async function corner(locator, dx = 0, dy = 0) {
   return { x: last.x + dx, y: last.y + dy };
 }
 
-/** Scrolls the page until the element is `top` pixels below the top of the window. */
-const scrollTo = (locator, top) => locator.first().evaluate((el, top) => window.scrollBy(0, el.getBoundingClientRect().top - top), top);
-
 /** Scrolls the log so that the top edge of its box cuts no line. */
 const alignLog = (page) =>
   page.evaluate(() => {
@@ -58,6 +55,7 @@ async function openAssistant(page) {
   return drawer;
 }
 
+const approvalBar = (page) => page.getByRole("region", { name: "The build waits for approval" });
 const applyCard = (page) => page.locator("[data-node=apply]");
 const tasksTable = async (page, dx, dy) => corner(page.getByRole("columnheader", { name: "Name" }), dx, dy);
 const controllerRow = (page) => page.getByRole("button", { name: /^Controller billing-exports/ });
@@ -151,22 +149,24 @@ export const PICTURES = [
     desktop: {
       display: 776,
       url: `${buildUrl(FAILED_BUILD)}?tab=log#L${d.FIRST_ERROR_LINE}`,
-      viewport: { width: 1162, height: 800 },
-      storage: { ...COLLAPSED, [`varroa-assistant-last-session:${d.ME.subject}`]: d.SESSION_ID, "varroa-assistant-drawer-width": "330" },
-      clip: { width: 776, height: 604 },
+      // The open sidebar makes the log narrow enough for the crop. Below 1024 pixels, the drawer lies over the log.
+      viewport: { width: 1142, height: 860 },
+      storage: { [`varroa-assistant-last-session:${d.ME.subject}`]: d.SESSION_ID, "varroa-assistant-drawer-width": "320" },
+      clip: { width: 844, height: 657 },
       async prepare(page) {
         const drawer = await openAssistant(page);
         const toolbar = page.getByRole("button", { name: /^First error/ });
-        await scrollTo(toolbar, 70);
         await toolbar.click();
         await page.waitForTimeout(300);
+        // At the end of the page, the top bar hides the tabs above the log.
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         // The second pass corrects the heights that the log measures after the first scroll.
         for (let i = 0; i < 2; i++) {
           await alignLog(page);
           await page.waitForTimeout(200);
         }
         const { x } = await corner(drawer);
-        return { x: x + 330 - 776, y: 62 };
+        return { x: x + 320 - 844, y: 62 };
       },
     },
     phone: {
@@ -215,34 +215,29 @@ export const PICTURES = [
   {
     name: "build",
     alt: {
-      desktop: "A build that runs. Four of its nine stages are green, the unit tests run, and the live log shows each test file.",
-      phone: "The live log of a build on a phone, with the running stage Unit tests.",
+      desktop: "A build that waits for approval. The bar at the top names the change of an agent task, with the buttons Approve and Deny. Below it, the stage graph shows three checks side by side, one of them a completed review by an agent, and then the stage that waits.",
+      phone: "The stages of a build on a phone. An agent completed the review of the change, and the stage Add missing tests waits for approval.",
     },
     desktop: {
       display: 776,
       url: buildUrl(RUNNING_BUILD),
-      viewport: { width: 944, height: 710 },
+      viewport: { width: 944, height: 960 },
       storage: COLLAPSED,
-      clip: { width: 776, height: 582 },
+      clip: { width: 810, height: 697 },
       async prepare(page) {
-        await page.getByText("header.test.ts").waitFor();
-        // The first match is the stage bar of a narrow window, and it is hidden here.
-        const head = page.getByText("9 stages").last();
-        await scrollTo(head, 90);
-        return corner(head, -16, -28);
+        await page.getByRole("tab", { name: "Changes (1)" }).waitFor();
+        return corner(approvalBar(page), -15, -15);
       },
     },
     phone: {
       display: 350,
       url: buildUrl(RUNNING_BUILD),
-      viewport: { width: 440, height: 652 },
+      viewport: { width: 400, height: 1300 },
       mobile: true,
-      clip: { width: 360, height: 456 },
+      clip: { width: 330, height: 412 },
       async prepare(page) {
-        await page.getByText("header.test.ts").waitFor();
-        const head = page.getByText("Unit tests", { exact: true });
-        await scrollTo(head, 120);
-        return corner(head, -82, -18);
+        await page.getByRole("tab", { name: "Changes (1)" }).waitFor();
+        return corner(page.getByText("2 stages").first(), -190, -18);
       },
     },
   },

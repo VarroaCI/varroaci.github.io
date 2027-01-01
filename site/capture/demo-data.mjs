@@ -38,11 +38,26 @@ export const ME = {
   authMode: "oidc",
 };
 
-const all = { "*": { "*": true } };
+// The viewer has three grants: a role for the whole installation with no right on a pipeline, a role that writes the
+// pipelines of five tenants, and a role that reads the pipelines of storefront. So the page of the running build in
+// storefront has no form for a note above the graph.
+const READ_ONLY = "storefront";
+const all = (...resources) => Object.fromEntries(resources.map((name) => [name, { "*": true }]));
+const WRITE = { pipelines: { read: true, write: true } };
+const READ = { pipelines: { read: true } };
+const tenantScope = (names, capabilities) => ({
+  namespaces: [],
+  hasControllerSelector: false,
+  tenants: names.map((name) => ({ name })),
+  capabilities,
+});
 export const PERMISSIONS = {
-  global: all,
-  scopes: [],
-  tenants: TENANTS.map((tenant) => ({ tenant, jobs: [], capabilities: { pipelines: { read: true, write: true, admin: true } } })),
+  global: all(
+    "agentsessions", "assistant", "catalogitems", "catalogsources", "cellpools", "composedbundles", "controllers", "fleetlocks",
+    "jenkinsrolebindings", "jenkinsroles", "provisioningdefaults", "rolebindings", "roles", "runners", "tenantagents", "updatecenter",
+  ),
+  scopes: [tenantScope(TENANTS.filter((name) => name !== READ_ONLY).sort(), WRITE), tenantScope([READ_ONLY], READ)],
+  tenants: [...TENANTS].sort().map((tenant) => ({ tenant, jobs: [], capabilities: tenant === READ_ONLY ? READ : WRITE })),
 };
 
 export const ASSISTANT = {
@@ -127,7 +142,7 @@ export const RUNS = rows.map(([key, job, build, started, dur, result, trigger, s
     trigger,
     ...(subject ? { changeSummary: subject } : {}),
     pendingInput: false,
-    canWrite: true,
+    canWrite: tenant !== READ_ONLY,
     queueWaitMs: 4000,
     createdAt: ago(started + 0.1),
     queuedAt: ago(started + 0.1),
@@ -192,8 +207,8 @@ const stage = (id, name, status, startMin, durSec, extra = {}) => ({
   stageId: id,
   name,
   status,
-  nodeType: "STAGE",
-  ...(startMin === null ? {} : { startedAt: ago(startMin), durationMs: durSec * 1000, ...(status === "IN_PROGRESS" ? {} : { endedAt: ago(startMin - durSec / 60) }) }),
+  nodeType: "stage",
+  ...(startMin === null ? {} : { startedAt: ago(startMin), ...(status === "IN_PROGRESS" ? {} : { durationMs: durSec * 1000, endedAt: ago(startMin - durSec / 60) }) }),
   ...extra,
 });
 
@@ -206,10 +221,11 @@ export const FAILED_STAGES = [
   stage("60", "Deploy to staging", "NOT_EXECUTED", null, 0),
 ];
 
-/** Makes log lines. Each block is [stageId, [text, ...]]. */
-function logOf(blocks, startMin) {
-  const out = [];
-  let off = 0;
+/** Makes log lines. Each block is [stageId, [text, ...]]. The lines come after the lines of `before`. */
+function logOf(blocks, startMin, before = []) {
+  const out = [...before];
+  const last = out.at(-1);
+  let off = last ? last.off + last.text.length + 1 : 0;
   let ts = NOW - startMin * MIN;
   for (const [stageId, texts] of blocks) {
     for (const text of texts) {
@@ -283,43 +299,40 @@ export const FAILED_LOG = logOf([
 
 export const FIRST_ERROR_LINE = FAILED_LOG.find((l) => l.text.includes("Failures: 1")).n;
 
+const REVIEW_RUN_ID = uid(9600);
+const BUILD_TASK_RUN_ID = uid(9601);
+
+// The running build: three checks run side by side, and one of them is an agent task. The next stage starts a second
+// task, and that task run waits for approval. The graph has three columns, so the picture shows it whole.
 export const RUNNING_STAGES = [
-  stage("10", "Checkout", "SUCCESS", 3, 7),
-  stage("20", "Install", "SUCCESS", 2.85, 31),
-  stage("30", "Lint", "SUCCESS", 2.3, 24),
-  stage("35", "Type check", "SUCCESS", 1.9, 26),
-  stage("40", "Unit tests", "IN_PROGRESS", 1.4, 84),
-  stage("50", "Browser tests", "", null, 0),
-  stage("60", "Build image", "", null, 0),
-  stage("70", "Scan image", "", null, 0),
-  stage("80", "Deploy preview", "", null, 0),
+  stage("10", "Checks", "SUCCESS", 2.95, 105),
+  stage("20", "Lint", "SUCCESS", 2.9, 24, { parentId: "10", nodeType: "parallel" }),
+  stage("30", "Unit tests", "SUCCESS", 2.9, 71, { parentId: "10", nodeType: "parallel" }),
+  stage("50", "Review the change", "SUCCESS", 2.9, 98, { parentId: "10", nodeType: "parallel" }),
+  stage("60", "Add missing tests", "IN_PROGRESS", 1.2),
 ];
 
-const vt = (file, tests, ms) => ` ${G}✓${O} ${file} (${tests})${ms ? ` ${ms}ms` : ""}`;
-export const RUNNING_LOG = logOf([
-  ["10", ["[Pipeline] checkout", "Fetching changes from https://git.example.com/storefront/web-store.git", "Commit message: \"Show delivery estimates on the cart page\""]],
-  ["20", ["[Pipeline] sh", "+ npm ci --prefer-offline", "added 1184 packages in 31s"]],
-  ["30", ["[Pipeline] sh", "+ npm run lint", "> eslint . --max-warnings 0"]],
-  ["35", ["[Pipeline] sh", "+ npm run typecheck", "> tsc --noEmit"]],
-  ["40", [
-    "[Pipeline] sh",
-    "+ npm test -- --run",
-    "> vitest --run",
-    "",
+const vt = (file, tests) => ` ${G}✓${O} ${file} (${tests})`;
+const taskUrl = (name, runId) => `https://varroa.example.com/pipelines/platform/tasks/${name}?namespace=platform-agents&run=${runId}`;
+/** The line that the step writes for each new state of a task run that did not end. */
+const taskLine = (name, runId, state) =>
+  `varroaAgentTask: the task run ${runId} of the task platform/${name} is ${state}. ${taskUrl(name, runId)}`;
+// The blocks are in the order of their time, because the three checks write at the same time.
+export const RUNNING_LOG = [
+  ["20", 2.9, ["[Pipeline] sh", "+ npm run lint"]],
+  ["30", 2.8, ["[Pipeline] sh", "+ npm test -- --run"]],
+  ["50", 2.7, ["[Pipeline] varroaAgentTask", taskLine("review-change", REVIEW_RUN_ID, "running")]],
+  ["20", 2.6, ["> eslint . --max-warnings 0"]],
+  ["30", 1.9, [
     vt("cart/totals.test.ts", 31),
     vt("cart/promo.test.ts", 18),
     vt("cart/delivery.test.ts", 9),
     vt("pay/address.test.ts", 27),
-    vt("pay/card.test.ts", 14, 902),
-    vt("catalog/filters.test.ts", 42),
-    vt("catalog/grid.test.ts", 11),
-    vt("account/session.test.ts", 16),
-    vt("account/orders.test.ts", 12),
-    vt("search/suggest.test.ts", 23),
-    vt("i18n/currency.test.ts", 36),
-    vt("layout/header.test.ts", 7),
   ]],
-], 3);
+  ["50", 1.3, ["[Pipeline] echo", "Verdict: changes"]],
+  ["60", 1.2, ["[Pipeline] varroaAgentTask", taskLine("write-tests", BUILD_TASK_RUN_ID, "running")]],
+  ["60", 0.3, [taskLine("write-tests", BUILD_TASK_RUN_ID, "waiting_approval")]],
+].reduce((lines, [stageId, startMin, texts]) => logOf([[stageId, texts]], startMin, lines), []);
 
 // ---- Assistant session on build #214 ----
 
@@ -397,11 +410,26 @@ export const RUN_NOTE = {
   tenant: "payments",
   jobPath: "payments/checkout-api",
   principal: "agent:payments/payments/payments-agent",
-  author: "payments Tenant agent",
-  sessionId: null,
+  author: "agent:payments/payments/payments-agent",
+  sessionId: uid(9110),
   buildNumber: 214,
   createdAt: at("09:36:00"),
   body: "`RefundServiceTest.retriesOnTimeout` fails since the refund webhook became asynchronous in this build. #213 was green. The task `fix-flaky-tests` works on a fix now.",
+};
+
+/** The note of the running build. The Notes card stands above the graph, so it is in the picture. */
+export const RUNNING_NOTE = {
+  ...RUN_NOTE,
+  id: uid(9101),
+  runId: uid(1),
+  tenant: "storefront",
+  jobPath: "storefront/web-store",
+  principal: "agent:storefront/storefront/triage",
+  author: "agent:storefront/storefront/triage",
+  sessionId: uid(9111),
+  buildNumber: 388,
+  createdAt: at("10:03:50"),
+  body: "The review finds no defect. It asks for one more test: a delivery that arrives late.",
 };
 
 // ---- Agent tasks of payments ----
@@ -566,6 +594,56 @@ export const TASK_APPROVAL = {
     files: ["src/test/java/RefundServiceTest.java", "src/test/java/WebhookStub.java"],
     insertions: 24,
     deletions: 6,
+  },
+};
+
+// ---- The agent tasks of the running build ----
+
+// The entries have the form of internal/api/run_agent_tasks.go: the task has its bare name, and taskTenant names its owner.
+// The platform group owns both tasks. The viewer can write there, so the approval bar has its buttons.
+const buildTask = (stageId, name, runId, extra) => ({
+  stepId: `${stageId}1`,
+  attempt: 1,
+  stageId,
+  task: name,
+  taskTenant: "platform",
+  startMode: "waited",
+  waited: true,
+  runId,
+  url: taskUrl(name, runId),
+  approvalPending: false,
+  ...extra,
+});
+export const RUNNING_TASKS = [
+  buildTask("50", "review-change", REVIEW_RUN_ID, {
+    state: "completed",
+    exitCode: 0,
+    result: { verdict: "changes", summary: "No test for a late delivery" },
+    startedAt: ago(2.75),
+    endedAt: ago(1.35),
+  }),
+  buildTask("60", "write-tests", BUILD_TASK_RUN_ID, { state: "waiting_approval", approvalPending: true, startedAt: ago(1.18) }),
+];
+
+export const BUILD_APPROVAL = {
+  ...TASK_APPROVAL,
+  id: uid(9602),
+  sessionId: BUILD_TASK_RUN_ID,
+  callId: `pull-request-${uid(9603)}`,
+  resolvedBy: "",
+  reason: "",
+  requestedAt: ago(0.3),
+  expiresAt: ahead(24 * 60),
+  arguments: {
+    ...TASK_APPROVAL.arguments,
+    repo: "https://git.example.com/storefront/web-store.git",
+    branch: `varroa/write-tests/${BUILD_TASK_RUN_ID.slice(-12)}`,
+    title: "Test a late delivery",
+    body: "Adds the test that the review asks for.",
+    commits: [{ sha: HEAD, subject: "Test a late delivery" }],
+    files: ["cart/delivery.test.ts"],
+    insertions: 31,
+    deletions: 0,
   },
 };
 

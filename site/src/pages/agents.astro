@@ -126,7 +126,7 @@ const ways = [
       <FeatureRow shot="task-approval" side="right">
         <p>
           A task runs your own container image, with the agent and the model that you choose. It starts on a schedule, on a
-          webhook, on a pull request comment, or on a failed build.
+          webhook, on a pull request comment, on a failed build, or from a step of your pipeline.
         </p>
         <p>
           It works in a sandbox with no key in it, and it reaches only the hosts that you list. It comes back with a note, a
@@ -138,6 +138,14 @@ const ways = [
           stops and waits.
         </p>
         <p><a class="varroa-more" href="/docs/agents/agent-tasks/">Agent tasks</a></p>
+      </FeatureRow>
+      <FeatureRow shot="build" side="left">
+        <p>Run an AI agent as a step of your pipeline, and let the build decide on its result.</p>
+        <p>
+          The stage graph shows the state of a task run. When the run waits for approval, a person with write permission on
+          the tenant of the task answers on the build page.
+        </p>
+        <p><a class="varroa-more" href="/docs/config/agent-task-step/">Agent tasks in a pipeline</a></p>
       </FeatureRow>
     </div>
   </section>
